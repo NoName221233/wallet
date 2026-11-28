@@ -143,8 +143,9 @@ alter table public.settings add constraint settings_sizes check (
 
 -- Nada é público: a função do atalho só pode ser chamada pela API, nunca lê dados.
 revoke all on all tables in schema public from anon;
-revoke execute on all functions in schema public from public, anon;
-grant execute on function public.wallet_add_payment(text, text, text, text, text) to anon, authenticated;
+revoke execute on all functions in schema public from public, anon, authenticated;
+grant execute on function public.wallet_add_payment(text, text, text, text, text) to anon;
+alter default privileges in schema public revoke execute on functions from public, anon, authenticated;
 
 -- Teste: as três tabelas devem mostrar rls_ligado = true.
 select relname as tabela, relrowsecurity as rls_ligado
