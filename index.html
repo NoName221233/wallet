@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -109,6 +109,9 @@ body,button,input,select,textarea,h1,h2,h3,.big,.rvamt,.amt input{font-family:"P
 body{font-weight:300}
 .lbl,.sub,.note,.row .m small,.bar .t,.verdict,.chips button,.f label span,.f input,.f select,.tb,.empty{font-weight:300}
 .card h2,.sh h3,h1,h2,h3,b,strong,.big,.rvamt,.amt input,.amt span,.tb.b,.del,.fab button,.row .a,.row .m div,.ic,.badge,.eyebrow,.day,.cl,.pill b,.ring b,.seg button,.chips button.on{font-weight:500}
+/* Sem zoom ao tocar nos campos (o iPhone faz zoom em letra < 16px) e sem zoom de duplo toque */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+input,select,textarea{font-size:17px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
