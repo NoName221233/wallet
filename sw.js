@@ -1,5 +1,5 @@
 // Wallet: abre sempre a versão mais recente quando há rede; sem rede, usa a cópia guardada.
-const V = "wallet-v2";
+const V = "wallet-v3";
 const SHELL = ["./", "index.html", "config.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
