@@ -114,7 +114,11 @@ h1{font:700 34px/1.1 -apple-system,"SF Pro Display",system-ui,sans-serif;margin:
 .seg3{grid-template-columns:1fr 1fr 1fr}.seg3 i{width:calc(33.333% - 1.4px)}.seg3.f1 i{transform:translateX(100%)}.seg3.f2 i{transform:translateX(200%)}
 .search{flex:1 1 140px;border:0;border-radius:10px;background:var(--card2);color:var(--ink);padding:0 12px;min-height:40px;font-family:inherit;outline:none}
 @media(max-width:380px){.stats{gap:8px;padding:12px}.tile{padding:10px 9px}.tile b{font-size:16px}}
-.mname{font-size:20px;font-weight:500;color:var(--ink2);margin-top:2px}
+.mname{display:inline-flex;align-items:center;gap:4px;font-size:20px;font-weight:500;line-height:1.3;color:var(--blue);margin:2px 0 0;padding:4px 0;background:none;border:0;cursor:pointer}.mname svg{width:18px;height:18px;transition:transform .3s var(--spring)}.mname[aria-expanded=true] svg{transform:rotate(180deg)}
+.ib:disabled{opacity:.3;cursor:default}
+.yr{display:flex;align-items:center;justify-content:center;gap:24px;margin:4px 0 16px}.yr b{font-size:22px;font-weight:500;min-width:70px;text-align:center;font-variant-numeric:tabular-nums}.yr .ib{background:var(--card2)}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.mgrid button{border:0;border-radius:14px;background:var(--card2);color:var(--ink);font-family:inherit;font-size:16px;font-weight:500;padding:12px 6px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:background .2s,color .2s,transform .2s var(--spring)}.mgrid button:active{transform:scale(.95)}.mgrid button small{font-size:12px;font-weight:300;color:var(--ink2);white-space:nowrap}.mgrid button.on{background:var(--blue);color:#fff}.mgrid button.on small{color:rgba(255,255,255,.85)}.mgrid button:disabled{opacity:.35;cursor:default}
 h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .primary{background:var(--blue);color:#fff}.primary:disabled{opacity:.6}
 .err{background:light-dark(#ffeceb,#3a1c1c);color:var(--red);border-radius:12px;padding:10px 14px;font-size:15px;margin:0 0 12px}
@@ -140,11 +144,9 @@ input,select,textarea{font-size:17px}
     <div>
       <div class="eyebrow"><i class="dot" id="dot"></i><span id="sync">A ligar…</span></div>
       <h1 id="hello">Olá</h1>
-      <div class="mname" id="mname">Novembro</div>
+      <button class="mname" id="mname" aria-haspopup="dialog" aria-expanded="false"><span id="mlabel">Novembro</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
     <div class="month">
-      <button class="ib" id="prev" aria-label="Mês anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button class="ib" id="next" aria-label="Mês seguinte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
       <button class="ib" id="gear" aria-label="Definições"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M19.34 10.05 L22.05 10.27 L22.05 13.73 L19.34 13.95 L18.57 15.81 L20.33 17.89 L17.89 20.33 L15.81 18.57 L13.95 19.34 L13.73 22.05 L10.27 22.05 L10.05 19.34 L8.19 18.57 L6.11 20.33 L3.67 17.89 L5.43 15.81 L4.66 13.95 L1.95 13.73 L1.95 10.27 L4.66 10.05 L5.43 8.19 L3.67 6.11 L6.11 3.67 L8.19 5.43 L10.05 4.66 L10.27 1.95 L13.73 1.95 L13.95 4.66 L15.81 5.43 L17.89 3.67 L20.33 6.11 L18.57 8.19Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
     </div>
   </header>
@@ -153,7 +155,7 @@ input,select,textarea{font-size:17px}
     <section class="card span">
       <div class="hero">
         <div>
-          <div class="lbl">Saldo do mês</div>
+          <div class="lbl" id="ballbl">Saldo do mês</div>
           <div class="big" id="bal">0,00 €</div>
           <div class="sub" id="balsub">Entradas menos saídas</div>
         </div>
@@ -232,6 +234,14 @@ input,select,textarea{font-size:17px}
     <button class="del primary" id="lgo" type="submit">Criar conta</button>
   </form>
   <p class="note" style="text-align:center;margin-top:12px">Use a mesma conta no iPhone e no PC.</p>
+</div>
+
+<div class="sheet" id="mpick" role="dialog" aria-modal="true" aria-labelledby="mptitle">
+  <div class="grab"></div>
+  <div class="sh"><span style="width:64px"></span><h3 id="mptitle">Período</h3><button class="tb b" id="mpdone" style="width:64px;text-align:right">OK</button></div>
+  <div class="yr"><button class="ib" id="yprev" aria-label="Ano anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="ylabel">2026</b><button class="ib" id="ynext" aria-label="Ano seguinte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="mgrid" id="mgrid"></div>
+  <button class="del" id="mall" style="color:var(--blue)">Ver todos os movimentos</button>
 </div>
 
 <div class="sheet" id="goal" role="dialog" aria-modal="true" aria-labelledby="gtitle">
@@ -327,22 +337,24 @@ function hello(){const n=String((me&&me.user_metadata&&me.user_metadata.name)||"
 function render(){
   hello();
   const y=view.getFullYear(),m=view.getMonth(),key=y+"-"+pad(m+1);
-  $("mname").textContent=MESES[m]+(y!==new Date().getFullYear()?" "+y:"");
-  const mt=tx.filter(t=>String(t.date||"").slice(0,7)===key).sort((a,b)=>(b.date+b.ts).localeCompare(a.date+a.ts));
+  $("mlabel").textContent=allTime?"Todos":MESES[m]+(y!==new Date().getFullYear()?" "+y:"");
+  $("ballbl").textContent=allTime?"Saldo total":"Saldo do mês";
+  const mt=tx.filter(t=>allTime||String(t.date||"").slice(0,7)===key).sort((a,b)=>(b.date+b.ts).localeCompare(a.date+a.ts));
   let tin=0,tout=0;const bc={},bs={};
   mt.forEach(t=>{if(t.kind==="in"){tin+=t.amount;bs[t.cat]=(bs[t.cat]||0)+t.amount}else{tout+=t.amount;bc[t.cat]=(bc[t.cat]||0)+t.amount}});
   countTo($("bal"),tin-tout);
   $("tin").textContent=eur(tin);$("tout").textContent=eur(tout);
   $("balsub").textContent=mt.length?mt.length+(mt.length===1?" movimento":" movimentos"):"Sem movimentos";
 
-  const B=settings.budget||0,left=B-tout,now=new Date(),isNow=y===now.getFullYear()&&m===now.getMonth();
+  const B=allTime?0:(settings.budget||0),left=B-tout,now=new Date(),isNow=y===now.getFullYear()&&m===now.getMonth();
   const daysIn=new Date(y,m+1,0).getDate(),daysLeft=isNow?daysIn-now.getDate()+1:0;
   const frac=B?Math.max(0,Math.min(1,left/B)):0,rf=$("rfg");
   rf.style.strokeDashoffset=314.16*(1-frac);
   rf.style.stroke=!B?"var(--card2)":frac>.4?"var(--green)":frac>.15?"#ff9f0a":"var(--red)";
   $("rleft").textContent=B?eur(Math.max(0,left)).replace(",00",""):"—";
   let v;
-  if(!B)v="Defina um limite mensal em Definições.";
+  if(allTime)v="Todos os movimentos, desde o início.";
+  else if(!B)v="Defina um limite mensal em Definições.";
   else if(left<=0)v=`Passou o limite em ${eur(-left)}. Melhor esperar pelo próximo mês.`;
   else if(isNow)v=`Pode gastar cerca de ${eur(Math.floor(left/daysLeft))} por dia até ao fim do mês.`;
   else v=`Sobraram ${eur(left)} do limite neste mês.`;
@@ -355,7 +367,7 @@ function render(){
   else{
     let last="",h="";
     lt.forEach(t=>{
-      if(t.date!==last){last=t.date;const d=new Date(t.date+"T12:00");h+=`<div class="day">${d.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"})}</div>`}
+      if(t.date!==last){last=t.date;const d=new Date(t.date+"T12:00");h+=`<div class="day">${d.toLocaleDateString("pt-PT",allTime||d.getFullYear()!==new Date().getFullYear()?{day:"numeric",month:"long",year:"numeric"}:{weekday:"long",day:"numeric",month:"long"})}</div>`}
       h+=`<div class="row" data-id="${esc(t.id)}" tabindex="0" role="button"><div class="ic" style="background:${color(t.kind,t.cat)}">${esc(String(t.cat||"?").charAt(0))}</div><div class="m"><div>${esc(t.desc||t.cat)}${t.auto?'<span class="badge">Novo</span>':''}</div><small>${esc(t.cat)} · ${esc(t.method)}</small></div><div class="a ${t.kind==="in"?"in":""}">${t.kind==="in"?"+":"−"}${eur(t.amount)}</div></div>`;
     });
     L.innerHTML=h;
@@ -370,13 +382,14 @@ let flt="all",query="",editGoal=null;
 const short=c=>(c>=100000?Math.round(c/100)+" €":eur(c).replace(",00",""));
 function extras(mt,tout,y,m,isNow,daysIn){
   /* números rápidos */
-  const outs=mt.filter(t=>t.kind!=="in"),days=isNow?new Date().getDate():daysIn;
+  const outs=mt.filter(t=>t.kind!=="in"),first=mt.length?mt[mt.length-1].date:iso(new Date()),days=allTime?Math.max(1,Math.round((Date.now()-new Date(first+"T12:00"))/864e5)+1):isNow?new Date().getDate():daysIn;
   const top=outs.reduce((a,t)=>!a||t.amount>a.amount?t:a,null);
   const pk=new Date(y,m-1,1),pkey=pk.getFullYear()+"-"+pad(pk.getMonth()+1);
-  const prev=tx.filter(t=>t.kind!=="in"&&String(t.date||"").slice(0,7)===pkey).reduce((s,t)=>s+t.amount,0);
+  const prev=allTime?0:tx.filter(t=>t.kind!=="in"&&String(t.date||"").slice(0,7)===pkey).reduce((s,t)=>s+t.amount,0);
   let vs="—",cls="";
   if(prev>0){const p=Math.round((tout-prev)/prev*100);vs=(p>0?"+":p<0?"−":"")+Math.abs(p)+"%";cls=p>0?"bad":"good"}
   $("stats").innerHTML=`<div class="tile"><small>Por dia</small><b>${short(days?Math.round(tout/days):0)}</b><small>${days} ${days===1?"dia":"dias"}</small></div><div class="tile"><small>Maior gasto</small><b>${top?short(top.amount):"—"}</b><small>${top?esc(top.desc||top.cat):"Nada ainda"}</small></div><div class="tile"><small>vs. ${esc(MESES[pk.getMonth()].slice(0,3).toLowerCase())}.</small><b class="${cls}">${vs}</b><small>${prev>0?(cls==="good"?"menos":cls==="bad"?"mais":"igual"):"sem dados"}</small></div>`;
+  if(allTime)$("stats").lastElementChild.innerHTML=`<small>Total</small><b>${mt.length}</b><small>movimentos</small>`;
   /* últimos 7 dias (sempre até hoje) */
   const W=[],now=new Date();
   for(let i=6;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),k=iso(d);W.push({k,d,v:tx.filter(t=>t.kind!=="in"&&t.date===k).reduce((s,t)=>s+t.amount,0)})}
@@ -428,7 +441,7 @@ function chips(){
 function fitAmt(){const v=$("amount").value||$("amount").placeholder;$("amount").style.width=Math.max(1.5,v.length*.62+.3)+"em"}
 $("amount").addEventListener("input",fitAmt);
 function open(s){$("scrim").classList.add("open");s.classList.add("open")}
-function close(){if($("review").classList.contains("open"))rvLater=true;$("scrim").classList.remove("open");["sheet","set","login","review","goal"].forEach(i=>$(i).classList.remove("open"))}
+function close(){if($("review").classList.contains("open"))rvLater=true;$("scrim").classList.remove("open");["sheet","set","login","review","goal","mpick"].forEach(i=>$(i).classList.remove("open"));$("mname").setAttribute("aria-expanded","false")}
 let rvLater=false;
 function nextReview(){
   const q=tx.filter(t=>t.auto).sort((a,b)=>a.ts-b.ts),R=$("review");
@@ -485,8 +498,20 @@ $("del").addEventListener("click",async()=>{
 });
 $("list").addEventListener("click",e=>{const r=e.target.closest(".row");if(r)openTx(tx.find(t=>t.id===r.dataset.id))});
 $("list").addEventListener("keydown",e=>{if(e.key==="Enter"){const r=e.target.closest(".row");if(r)openTx(tx.find(t=>t.id===r.dataset.id))}});
-$("prev").addEventListener("click",()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()});
-$("next").addEventListener("click",()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()});
+let allTime=false,pickY=new Date().getFullYear();
+function drawPicker(){
+  const now=new Date(),years=tx.map(t=>+String(t.date||"").slice(0,4)).filter(Boolean),minY=Math.min(now.getFullYear(),...years),maxY=now.getFullYear();
+  pickY=Math.min(maxY,Math.max(minY,pickY));
+  $("ylabel").textContent=pickY;$("yprev").disabled=pickY<=minY;$("ynext").disabled=pickY>=maxY;
+  $("mgrid").innerHTML=MESES.map((n,i)=>{const k=pickY+"-"+pad(i+1),s=tx.filter(t=>t.kind!=="in"&&String(t.date||"").slice(0,7)===k).reduce((a,t)=>a+t.amount,0),fut=pickY===maxY&&i>now.getMonth(),on=!allTime&&view.getFullYear()===pickY&&view.getMonth()===i;return `<button type="button" data-m="${i}" class="${on?"on":""}"${fut?" disabled":""}>${n.slice(0,3)}<small>${s?short(s):"—"}</small></button>`}).join("");
+  $("mall").classList.toggle("primary",allTime);$("mall").style.color=allTime?"#fff":"var(--blue)";
+}
+$("mname").addEventListener("click",()=>{pickY=allTime?new Date().getFullYear():view.getFullYear();drawPicker();$("mname").setAttribute("aria-expanded","true");open($("mpick"))});
+$("yprev").addEventListener("click",()=>{pickY--;drawPicker()});
+$("ynext").addEventListener("click",()=>{pickY++;drawPicker()});
+$("mgrid").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;allTime=false;view=new Date(pickY,+b.dataset.m,1);drawPicker();render();setTimeout(close,200)});
+$("mall").addEventListener("click",()=>{allTime=true;drawPicker();render();setTimeout(close,200)});
+$("mpdone").addEventListener("click",close);
 
 /* ---------- definições ---------- */
 function acctUI(){
