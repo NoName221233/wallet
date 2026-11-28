@@ -255,6 +255,40 @@ body[data-tab=home] .pg-goals,body[data-tab=sum] .pg-goals,body[data-tab=goals] 
 /* troca de separador suave */
 body[data-tab] .grid{animation:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* folhas fechadas: invisíveis e sem apanhar cliques (corrige o "fantasma" no PC) */
+.sheet:not(.open){visibility:hidden;pointer-events:none;transition:transform .45s var(--spring),opacity .3s,visibility 0s .45s}
+.sheet.open{visibility:visible}
+.fab .brand{display:none}
+
+/* ---------- PC: barra lateral e conteúdo a ocupar o ecrã ---------- */
+@media(min-width:1024px){
+ body::before{-webkit-mask-image:none;mask-image:none}
+ .fab{top:0;bottom:0;left:0;right:auto;width:248px;transform:none;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:14px;
+  padding:28px 18px;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  box-shadow:.5px 0 0 light-dark(rgba(0,0,0,.08),rgba(255,255,255,.08));pointer-events:auto}
+ .fab .brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:500;padding:0 8px 14px}
+ .fab .brand i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--blue);color:#fff;font-size:17px}
+ .tabs,.tabs.glass{order:2;flex:none;width:100%;max-width:none;height:auto;display:grid;grid-template-columns:1fr;grid-auto-rows:48px;padding:0;border-radius:14px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .tabs i{top:0;bottom:auto;left:0;width:100%;height:48px;border-radius:14px;background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1));transform:translateY(calc(var(--ti,0) * 100%))}
+ .fab .tabs button{flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:15px;border-radius:14px;color:var(--ink)}
+ .fab .tabs button[aria-selected=true]{color:var(--blue)}
+ .fab .tabs button svg{width:21px;height:21px}
+ .fab #add{order:1;width:100%;height:50px;aspect-ratio:auto;border-radius:14px;justify-content:center;gap:8px;margin-bottom:8px}
+ .fab #add::after{content:"Adicionar";font:500 16px Poppins,system-ui,sans-serif}
+ .fab .mic{order:3;width:100%;height:48px;aspect-ratio:auto;border-radius:14px;margin-top:auto;justify-content:center;gap:8px}
+ .fab .mic::after{content:"Falar";font:500 15px Poppins,system-ui,sans-serif}
+ .wrap{max-width:none;margin:0 0 0 248px;padding:32px clamp(24px,3vw,48px) 48px}
+ .wrap>*{max-width:1400px;margin-left:auto;margin-right:auto}
+ header{margin-bottom:22px}
+ .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+ .grid>.card.span.pg-home:first-child{grid-column:1}
+ .grid>.card.span.pg-home:not(:first-child){grid-column:2;grid-row:1 / span 3}
+ #goals{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))!important}
+ .grid>.grid.span{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .week{height:200px}
+ .card{padding:24px}
+}
+@media(min-width:1600px){.grid>.grid.span.pg-sum{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.ib,.fab .mic,.toast{background:var(--card)}.sheet{background:var(--card)}}
 </style>
 </head>
@@ -308,9 +342,10 @@ body[data-tab] .grid{animation:none}
 </div>
 
 <div class="fab">
+  <div class="brand" aria-hidden="true"><i>W</i><span id="brandname">Wallet</span></div>
   <div class="seg tabs glass" id="tabs" role="tablist"><i></i><button type="button" role="tab" data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button><button type="button" role="tab" data-t="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><span>Metas</span></button><button type="button" role="tab" data-t="sum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Resumo</span></button></div>
   <button class="mic" id="mic" hidden aria-label="Adicionar por voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
-  <button id="add" aria-label="Adicionar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="add" aria-label="Adicionar" title="Adicionar (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -458,7 +493,7 @@ async function loadApp(){
   if(me){try{const [a,b]=await Promise.all([sb.rpc("is_admin"),sb.from("blocked_users").select("reason").maybeSingle()]);
     APP.admin=a.data===true;APP.blocked=!!b.data;APP.reason=b.data?b.data.reason||"":""}catch(e){}}
   else{APP.admin=false;APP.blocked=false}
-  document.title=APP.app_name;
+  document.title=APP.app_name;$("brandname").textContent=APP.app_name;
   const bn=$("banner");bn.hidden=!APP.banner;
   if(APP.banner)bn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><div><b>Aviso</b><span>'+esc(APP.banner)+'</span></div>';$("adminrow").hidden=!APP.admin;render();
 }
