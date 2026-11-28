@@ -1,0 +1,35 @@
+{
+  "name": "wallet-desktop",
+  "productName": "Wallet",
+  "version": "1.0.0",
+  "description": "Wallet para Windows",
+  "author": "Dinis",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "io.github.noname221233.wallet",
+    "productName": "Wallet",
+    "copyright": "Dinis",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "offline.html", "build/icon.png"],
+    "win": { "target": "nsis", "icon": "build/icon.png" },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Wallet",
+      "runAfterFinish": true,
+      "artifactName": "Wallet-Setup-${version}.exe"
+    }
+  }
+}

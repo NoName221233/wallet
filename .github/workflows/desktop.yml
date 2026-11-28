@@ -1,0 +1,39 @@
+name: Wallet para Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, desktop]
+    paths: ["desktop/**", ".github/workflows/desktop.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+      - name: Criar o instalador
+        working-directory: desktop
+        run: npm run dist
+      - name: Guardar o instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wallet-Setup
+          path: desktop/dist/*.exe
+      - name: Publicar na página de Releases
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-latest
+          name: Wallet para Windows
+          body: "Descarregue Wallet-Setup.exe, abra-o e a Wallet fica instalada com atalho no ambiente de trabalho e no menu Iniciar."
+          files: desktop/dist/*.exe
+          make_latest: true

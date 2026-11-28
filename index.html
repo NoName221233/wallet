@@ -807,7 +807,7 @@ function fromSpeech(text){
   const desc=text.replace(/(\d+(?:[.,]\d{1,2})?)\s*(euros?|€)?/i,"").replace(/^(eu\s+)?(gastei|paguei|comprei|recebi)\s*/i,"").replace(/\s+/g," ").trim();
   openTx(null,{kind:k,cat:c||undefined,amount:m?m[1].replace(".",","):"",desc:desc.charAt(0).toUpperCase()+desc.slice(1)});
 }
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const SR=/Electron/.test(navigator.userAgent)?null:(window.SpeechRecognition||window.webkitSpeechRecognition);
 if(SR){
   const mic=$("mic");mic.hidden=false;let rec=null;
   mic.addEventListener("click",()=>{
