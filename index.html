@@ -198,6 +198,18 @@ body[data-tab=home] .pg-goals,body[data-tab=sum] .pg-goals,body[data-tab=goals] 
 .verdict svg{flex:none;width:22px;height:22px;color:var(--blue);margin-top:1px}
 .verdict b{display:block;color:var(--blue);font-size:13px;margin-bottom:2px}
 .verdict small{display:block;color:var(--ink2);font-size:14px;margin-top:4px}
+/* versão compacta: aviso e barra mais pequenos */
+.verdict{margin-top:12px;padding:9px 12px;gap:9px;font-size:14px;line-height:1.3;border-radius:14px}
+.verdict svg{width:18px;height:18px;margin-top:0}
+.verdict b{font-size:11px;margin-bottom:1px;letter-spacing:.02em;text-transform:uppercase}
+.verdict small{font-size:12.5px;margin-top:2px}
+.tabs{height:52px;border-radius:26px;padding:4px;flex-basis:240px;max-width:240px}
+.tabs i{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:22px}
+.fab .tabs button{border-radius:22px;font-size:10px;gap:2px}
+.fab .tabs button svg{width:19px;height:19px}
+.fab #add,.fab .mic{width:52px;height:52px}
+.fab #add svg{width:22px;height:22px}.fab .mic svg{width:20px;height:20px}
+.fab{gap:10px}
 /* troca de separador suave */
 body[data-tab] .grid{animation:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -415,7 +427,7 @@ function notice(s){
   const G=(settings.goals||[]),g=G.find(x=>x.saved<x.target),done=G.length&&!g;
   const rem=g?g.target-g.saved:0,gn=g?"«"+esc(g.name)+"»":"";
   const goalLine=()=>{if(!g)return"";
-    if(net>0&&net>=rem)return`O saldo deste mês já cobre o que falta para ${gn} (${eur(rem)}).`;
+    if(net>0&&net>=rem)return`Já tem saldo para ${gn}: faltam ${eur(rem)}.`;
     if(net>0){const n=Math.ceil(rem/net);return`Ao ritmo deste mês, chega a ${gn} em cerca de ${n} ${n===1?"mês":"meses"}.`}
     return`Faltam ${eur(rem)} para ${gn}.`};
   let k,msg,sub="";
@@ -429,7 +441,7 @@ function notice(s){
     else if(tin>0&&tout>tin){k="warn";msg=`Este mês saiu mais do que entrou: ${eur(tout-tin)} a mais.`;sub=g?`Assim, ${gn} fica parada.`:""}
     else if(top&&share>=50&&tout>=2000&&mt.length>=3){k="tip";msg=`${esc(top[0])} já é ${share}% dos seus gastos este mês.`;sub=g?`Gastar menos aqui ajuda a chegar a ${gn}.`:""}
     else if(done){k="good";msg="Todas as metas concluídas. Crie uma nova em Metas."}
-    else if(g&&net>0&&net>=rem){k="good";msg=goalLine();sub="Pode juntar o que falta na meta."}
+    else if(g&&net>0&&net>=rem){k="good";msg=goalLine();sub="Junte-os na meta, em Metas."}
     else if(g&&!mt.length){k="good";msg=`Ainda sem gastos este mês. Bom começo para ${gn}.`;sub=`Faltam ${eur(rem)}.`}
     else if(g){k=net>0?"good":"info";msg=goalLine();sub=B&&left>0?`Pode gastar cerca de ${eur(Math.floor(left/daysLeft))} por dia até ao fim do mês.`:""}
     else if(B){k="good";msg=`Pode gastar cerca de ${eur(Math.floor(left/daysLeft))} por dia até ao fim do mês.`;sub="Crie uma meta em Metas para saber quando lá chega."}
