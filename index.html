@@ -198,6 +198,12 @@ body[data-tab=home] .pg-goals,body[data-tab=sum] .pg-goals,body[data-tab=goals] 
 .tabs i{width:calc((100% - 10px)/3);transform:translateX(calc(var(--ti,0) * 100%))}.tabs.r i{transform:translateX(calc(var(--ti,0) * 100%))}
 .goal small{display:block;font-size:13px;color:var(--ink2);margin-top:6px}
 .page .seg{background:light-dark(#e3e3e8,#1c1c1e)}.page .seg i{background:light-dark(#fff,#3a3a3c)}
+/* aviso do administrador, em amarelo */
+.banner{margin-top:10px;padding:9px 12px;border-radius:14px;display:flex;gap:9px;align-items:flex-start;font-size:14px;line-height:1.3;
+ background:light-dark(rgba(255,204,0,.2),rgba(255,214,10,.16));color:var(--ink);box-shadow:inset 0 0 0 .5px light-dark(rgba(201,140,0,.35),rgba(255,214,10,.3))}
+.banner svg{flex:none;width:18px;height:18px;color:light-dark(#b07800,#ffd60a)}
+.banner b{display:block;font-size:11px;font-weight:500;letter-spacing:.02em;text-transform:uppercase;color:light-dark(#8a5d00,#ffd60a);margin-bottom:1px}
+.banner span{font-family:Poppins,sans-serif;font-weight:500}
 /* cartão de avisos */
 .verdict{background:light-dark(rgba(0,122,255,.09),rgba(10,132,255,.17));color:var(--ink);display:flex;gap:12px;align-items:flex-start;line-height:1.35}
 .verdict svg{flex:none;width:22px;height:22px;color:var(--blue);margin-top:1px}
@@ -272,6 +278,7 @@ body[data-tab] .grid{animation:none}
         <div class="pill"><span class="lbl">Saiu</span><b class="out" id="tout">0,00 €</b></div>
       </div>
       <div class="verdict" id="verdict">Defina um limite mensal em Definições.</div>
+      <div class="banner" id="banner" role="status" hidden></div>
     </section>
 
     <section class="card span stats pg-sum" id="stats"></section>
@@ -325,6 +332,7 @@ body[data-tab] .grid{animation:none}
   <div class="f"><label><span>Exportar</span><button class="tb" id="copy" style="margin-left:auto">Copiar dados</button></label></div>
   <div class="cl">Conta</div>
   <div class="f"><label><span id="acct" style="width:auto;flex:1">Sem conta</span><button class="tb" id="acctbtn" style="margin-left:auto">Entrar</button></label></div>
+  <div class="f" id="adminrow" hidden><label><span style="width:auto;flex:1">Administração</span><a class="tb b" href="admin.html" style="margin-left:auto;text-decoration:none">Abrir</a></label></div>
   <p class="note" id="setnote">Com sessão iniciada, os dados ficam guardados na nuvem e aparecem no iPhone e no PC.</p>
   <div class="cl" style="margin-top:18px">Apple Pay automático</div>
   <div id="apay"></div>
@@ -397,6 +405,7 @@ const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const color=(k,c)=>((k==="in"?IN:OUT).find(x=>x[0]===c)||["","#8e8e93"])[1];
 const parseAmt=s=>{const n=parseFloat(String(s).replace(/\s/g,"").replace(",","."));return isFinite(n)?Math.round(n*100):NaN};
 
+let APP={app_name:"Wallet",banner:"",max_goals:18,max_tx_per_day:200,blocked:false,reason:"",admin:false};
 let tx=[],settings={budget:0},view=new Date(),editing=null,kind="out",cat=OUT[0][0];
 view.setDate(1);
 
@@ -423,8 +432,24 @@ async function sync(){
     if(a.error)throw a.error;
     tx=a.data.map(fromRow);if(b.data)settings={budget:Number(b.data.budget)||0,goals:Array.isArray(b.data.goals)?b.data.goals:[]};
     saveLocal();render();status("Sincronizado","ok");
-  }catch(e){saveLocal();status(navigator.onLine?"Erro ao sincronizar":"Sem rede, guardado no telemóvel","warn")}
+  }catch(e){
+    const m=String(e&&e.message||""),perm=e&&(e.code==="42501"||e.code==="P0001"||/row-level security|too many|blocked/i.test(m));
+    if(perm&&!sync.again){pend={up:[],del:[],set:false};saveLocal();
+      toast(APP.blocked||/row-level security|blocked/i.test(m)?"A sua conta está bloqueada.":/goals/.test(m)?`Máximo de ${APP.max_goals} metas.`:/transactions/.test(m)?"Limite de movimentos de hoje atingido.":"Não foi possível guardar.");
+      syncing=false;sync.again=true;await sync();sync.again=false;return}
+    saveLocal();status(navigator.onLine?"Erro ao sincronizar":"Sem rede, guardado no telemóvel","warn")}
   syncing=false;
+}
+/* configuração definida pelo administrador */
+async function loadApp(){
+  if(!sb)return;
+  try{const {data}=await sb.from("app_config").select("app_name,banner,max_goals,max_tx_per_day").maybeSingle();if(data)Object.assign(APP,data)}catch(e){}
+  if(me){try{const [a,b]=await Promise.all([sb.rpc("is_admin"),sb.from("blocked_users").select("reason").maybeSingle()]);
+    APP.admin=a.data===true;APP.blocked=!!b.data;APP.reason=b.data?b.data.reason||"":""}catch(e){}}
+  else{APP.admin=false;APP.blocked=false}
+  document.title=APP.app_name;
+  const bn=$("banner");bn.hidden=!APP.banner;
+  if(APP.banner)bn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><div><b>Aviso</b><span>'+esc(APP.banner)+'</span></div>';$("adminrow").hidden=!APP.admin;render();
 }
 async function putTx(o){
   tx=tx.filter(t=>t.id!==o.id).concat(o);
@@ -456,7 +481,7 @@ const NI={warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
  tip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>',
  good:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>'};
-const NT={warn:"Atenção",tip:"Dica",good:"Boa",info:"Info"};
+const NT={warn:"Atenção",tip:"Dica",good:"Boa",info:"Info",news:"Aviso"};NI.news=NI.info;
 function notice(s){
   const {tin,tout,B,left,isNow,daysIn,daysLeft,bc,mt,now}=s,net=tin-tout;
   const G=(settings.goals||[]),g=G.find(x=>x.saved<x.target),done=G.length&&!g;
@@ -466,7 +491,8 @@ function notice(s){
     if(net>0){const n=Math.ceil(rem/net);return`Chega a ${gn} em ~${n} ${n===1?"mês":"meses"}.`}
     return`Faltam ${eur(rem)} para ${gn}.`};
   let k,msg,sub="";
-  if(allTime){k="info";msg="Todos os movimentos, desde o início."}
+  if(APP.blocked){k="warn";msg="A sua conta está bloqueada.";sub=APP.reason?esc(APP.reason):"Pode ver os seus dados, mas não pode mudar nada."}
+  else if(allTime){k="info";msg="Todos os movimentos, desde o início."}
   else if(!isNow){k="info";msg=B?(left>=0?`Sobraram ${eur(left)} do limite neste mês.`:`Neste mês passou o limite em ${eur(-left)}.`):`Neste mês entrou ${eur(tin)} e saiu ${eur(tout)}.`}
   else{
     const day=now.getDate(),proj=day>0?Math.round(tout/day*daysIn):tout;
@@ -586,6 +612,7 @@ $("gsave").addEventListener("click",async()=>{
   const name=$("gname").value.trim().slice(0,40),target=parseAmt($("gtarget").value),saved=Math.max(0,parseAmt($("gsaved").value)||0);
   if(!name){$("gname").focus();return}
   if(!(target>0)){$("gtarget").focus();return}
+  if(!editGoal&&(settings.goals||[]).length>=APP.max_goals){toast(`Máximo de ${APP.max_goals} metas.`);return}
   const G=(settings.goals||[]).slice(),g={id:editGoal?editGoal.id:"g"+Date.now().toString(36),name,target,saved};
   const i=G.findIndex(x=>x.id===g.id);if(i>=0)G[i]=g;else G.push(g);
   settings={...settings,goals:G};close();await putSettings();
@@ -795,13 +822,14 @@ if(SR){
 
 /* ---------- arranque ---------- */
 loadLocal();render();
+loadApp();
 if(!sb){status("Neste dispositivo")}
 else{
   status("A ligar…");
   if(/type=(signup|email)/.test(location.hash))setTimeout(()=>toast("E-mail confirmado. Bem-vindo!"),900);
   else if(/error_description/.test(location.hash))setTimeout(()=>toast("O link expirou. Entre com e-mail e palavra-passe."),900);
   sb.auth.onAuthStateChange((ev,session)=>{
-    const was=me&&me.id;me=session?session.user:null;acctUI();
+    const was=me&&me.id;me=session?session.user:null;acctUI();loadApp();
     if(me&&me.id!==was)sync();
     if(!me)status("Sem sessão");
   });

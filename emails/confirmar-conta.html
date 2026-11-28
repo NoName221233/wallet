@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Confirme a sua conta</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;padding:0;background:#f2f2f7}
+  @media (prefers-color-scheme: dark){
+    body,.bg{background:#000!important}.card{background:#1c1c1e!important}
+    .ink{color:#ffffff!important}.ink2{color:#98989f!important}.chip{background:#2c2c2e!important}
+  }
+  @media (max-width:480px){.card{padding:28px 22px!important}}
+</style>
+</head>
+<body style="margin:0;padding:0;background:#f2f2f7;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="bg" style="background:#f2f2f7;">
+  <tr><td align="center" style="padding:40px 16px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;">
+      <tr><td align="center" style="padding-bottom:20px;">
+        <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+          <td style="width:44px;height:44px;border-radius:12px;background:#007aff;text-align:center;vertical-align:middle;font:500 22px Poppins,-apple-system,Helvetica,Arial,sans-serif;color:#ffffff;">W</td>
+          <td class="ink" style="padding-left:12px;font:500 20px Poppins,-apple-system,Helvetica,Arial,sans-serif;color:#000000;">Wallet</td>
+        </tr></table>
+      </td></tr>
+      <tr><td class="card" style="background:#ffffff;border-radius:24px;padding:36px 32px;">
+        <p class="ink" style="margin:0 0 8px;font:500 24px/1.25 Poppins,-apple-system,Helvetica,Arial,sans-serif;color:#000000;">Confirme o seu e-mail</p>
+        <p class="ink2" style="margin:0 0 28px;font:300 16px/1.5 Poppins,-apple-system,Helvetica,Arial,sans-serif;color:#6e6e73;">Falta só um toque para a sua conta ficar pronta. Depois, os seus movimentos e metas aparecem no iPhone e no PC.</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="border-radius:16px;background:#007aff;">
+          <a href="{{ .ConfirmationURL }}" style="display:block;padding:16px 24px;font:500 17px Poppins,-apple-system,Helvetica,Arial,sans-serif;color:#ffffff;text-decoration:none;border-radius:16px;">Confirmar conta</a>
+        </td></tr></table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:28px;"><tr><td class="chip" style="background:#f2f2f7;border-radius:14px;padding:14px 16px;">
+          <p class="ink2" style="margin:0;font:300 13px/1.5 Poppins,-apple-system,Helvetica,Arial,sans-serif;color:#6e6e73;">Não criou uma conta? Pode ignorar este e-mail. Sem confirmação, ninguém consegue entrar.</p>
+        </td></tr></table>
+      </td></tr>
+      <tr><td align="center" style="padding-top:20px;">
+        <p class="ink2" style="margin:0;font:300 12px/1.5 Poppins,-apple-system,Helvetica,Arial,sans-serif;color:#6e6e73;">Enviado para {{ .Email }} pela Wallet.</p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>
