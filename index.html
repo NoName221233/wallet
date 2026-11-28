@@ -241,6 +241,17 @@ body[data-tab=home] .pg-goals,body[data-tab=sum] .pg-goals,body[data-tab=goals] 
 .fab .tabs button{border-radius:20px;font-size:9.5px;gap:1px}.fab .tabs button svg{width:17px;height:17px}
 .fab #add,.fab .mic{width:46px;height:46px}.fab #add svg{width:20px;height:20px}.fab .mic svg{width:18px;height:18px}
 .fab{gap:8px}.fab .tabs button span{white-space:nowrap}
+/* telemóvel: barra de vidro colada ao fundo do ecrã, maior */
+@media(max-width:699px){
+ .fab{bottom:0;left:0;right:0;gap:10px;justify-content:space-between;padding:8px 14px calc(env(safe-area-inset-bottom) + 4px);
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  box-shadow:0 -.5px 0 light-dark(rgba(0,0,0,.12),rgba(255,255,255,.12)),0 -8px 30px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.4))}
+ .tabs{flex:1 1 auto;max-width:none;height:58px;border-radius:29px;padding:4px;background:light-dark(rgba(0,0,0,.04),rgba(255,255,255,.07));box-shadow:none}
+ .tabs i{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:25px;background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+ .fab .tabs button{font-size:11px;gap:3px;border-radius:25px}.fab .tabs button svg{width:22px;height:22px}
+ .fab #add,.fab .mic{width:58px;height:58px}.fab #add svg{width:24px;height:24px}.fab .mic svg{width:22px;height:22px}
+ .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 100px)}
+}
 /* troca de separador suave */
 body[data-tab] .grid{animation:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
