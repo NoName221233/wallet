@@ -195,8 +195,8 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none
 #lform .f input{min-height:34px;text-overflow:clip}
 body[data-tab=home] .pg-goals,body[data-tab=sum] .pg-goals,body[data-tab=goals] .pg-home,body[data-tab=goals] .pg-sum{display:none}
 body:not([data-tab=year]) .pg-year,body[data-tab=year] .pg-home,body[data-tab=year] .pg-sum,body[data-tab=year] .pg-goals{display:none}
-.tabs{grid-template-columns:repeat(4,1fr);flex-basis:300px;max-width:300px}
-.tabs i{width:calc((100% - 10px)/4);transform:translateX(calc(var(--ti,0) * 100%))}.tabs.r i{transform:translateX(calc(var(--ti,0) * 100%))}
+.tabs{--n:3;grid-template-columns:repeat(var(--n),1fr);flex-basis:300px;max-width:300px}
+.tabs i{width:calc((100% - 10px)/var(--n));transform:translateX(calc(var(--ti,0) * 100%))}.tabs.r i{transform:translateX(calc(var(--ti,0) * 100%))}
 .goal small{display:block;font-size:13px;color:var(--ink2);margin-top:6px}
 .page .seg{background:light-dark(#e3e3e8,#1c1c1e)}.page .seg i{background:light-dark(#fff,#3a3a3c)}
 /* aviso do administrador, em amarelo */
@@ -218,7 +218,7 @@ body:not([data-tab=year]) .pg-year,body[data-tab=year] .pg-home,body[data-tab=ye
 .verdict div{min-width:0;flex:1;text-wrap:pretty}
 .verdict .nm{font-family:Poppins,sans-serif;font-weight:500}.verdict small{font-weight:300}
 .tabs{height:52px;border-radius:26px;padding:4px;flex-basis:240px;max-width:240px}
-.tabs i{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:22px}
+.tabs i{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n));border-radius:22px}
 .fab .tabs button{border-radius:22px;font-size:10px;gap:2px}
 .fab .tabs button svg{width:19px;height:19px}
 .fab #add,.fab .mic{width:52px;height:52px}
@@ -238,7 +238,7 @@ body:not([data-tab=year]) .pg-year,body[data-tab=year] .pg-home,body[data-tab=ye
 .gcard .chips{margin:0}.gcard .chips button{min-height:34px}
 .gcard.done .gnum span{color:var(--green)}
 .tabs{flex-basis:268px;max-width:268px;height:46px;border-radius:23px;padding:3px}
-.tabs i{top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/4);border-radius:20px}
+.tabs i{top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/var(--n));border-radius:20px}
 .fab .tabs button{border-radius:20px;font-size:9.5px;gap:1px}.fab .tabs button svg{width:17px;height:17px}
 .fab #add,.fab .mic{width:46px;height:46px}.fab #add svg{width:20px;height:20px}.fab .mic svg{width:18px;height:18px}
 .fab{gap:8px}.fab .tabs button span{white-space:nowrap}
@@ -246,7 +246,7 @@ body:not([data-tab=year]) .pg-year,body[data-tab=year] .pg-home,body[data-tab=ye
 @media(max-width:699px){
  .fab{bottom:0;left:0;right:0;gap:10px;justify-content:space-between;padding:0 14px max(8px,calc(env(safe-area-inset-bottom) - 18px));background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
  .tabs{flex:1 1 auto;max-width:none;height:58px;border-radius:29px;padding:4px}
- .tabs i{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:25px}
+ .tabs i{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n));border-radius:25px}
  .fab .tabs button{font-size:11px;gap:3px;border-radius:25px}.fab .tabs button svg{width:22px;height:22px}
  .fab #add,.fab .mic{width:58px;height:58px}.fab #add svg{width:24px;height:24px}.fab .mic svg{width:22px;height:22px}
  .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 100px)}
@@ -336,6 +336,13 @@ html.desk .fab{padding-top:calc(var(--tb) + 8px)}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
 /* aviso de limite */
 .toast.warn{background:light-dark(#fff4cc,#3a2f00)!important;color:light-dark(#5c4300,#ffd60a)!important}
+/* interruptores (estilo iPhone) */
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:0 14px;cursor:pointer;border-top:.5px solid var(--line)}
+.tog span{flex:1}.tog input{position:absolute;opacity:0;pointer-events:none}
+.tog i{flex:none;width:51px;height:31px;border-radius:16px;background:light-dark(#e9e9eb,#39393d);position:relative;transition:background .25s}
+.tog i::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15);transition:transform .3s var(--spring)}
+.tog input:checked+i{background:#34c759}.tog input:checked+i::after{transform:translateX(20px)}
+.tog input:focus-visible+i{outline:2px solid var(--blue);outline-offset:2px}
 /* folhas fechadas: invisíveis e sem apanhar cliques (corrige o "fantasma" no PC) */
 .sheet:not(.open){visibility:hidden;pointer-events:none;transition:transform .45s var(--spring),opacity .3s,visibility 0s .45s}
 .sheet.open{visibility:visible}
@@ -426,7 +433,7 @@ html.desk .fab{padding-top:calc(var(--tb) + 8px)}
 
 <div class="fab">
   <div class="brand" aria-hidden="true"><i>W</i><span id="brandname">Wallet</span></div>
-  <div class="seg tabs glass" id="tabs" role="tablist"><i></i><button type="button" role="tab" data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button><button type="button" role="tab" data-t="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><span>Metas</span></button><button type="button" role="tab" data-t="sum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Resumo</span></button><button type="button" role="tab" data-t="year"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.6L20 9.3l-4.4 3.9 1.3 5.8L12 16l-4.9 3 1.3-5.8L4 9.3l5.8-.7z"/></svg><span>Ano</span></button></div>
+  <div class="seg tabs glass" id="tabs" role="tablist"><i></i><button type="button" role="tab" data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button><button type="button" role="tab" data-t="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><span>Metas</span></button><button type="button" role="tab" data-t="sum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Resumo</span></button><button type="button" role="tab" data-t="year" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.6L20 9.3l-4.4 3.9 1.3 5.8L12 16l-4.9 3 1.3-5.8L4 9.3l5.8-.7z"/></svg><span>Ano</span></button></div>
   <button class="mic" id="mic" hidden aria-label="Adicionar por voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
   <button id="add" aria-label="Adicionar" title="Adicionar (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
@@ -463,7 +470,9 @@ html.desk .fab{padding-top:calc(var(--tb) + 8px)}
   <div class="f"><label><span>Exportar</span><button class="tb" id="copy" style="margin-left:auto">Copiar dados</button></label></div>
   <div class="cl">Conta</div>
   <div class="f"><label><span id="acct" style="width:auto;flex:1">Sem conta</span><button class="tb" id="acctbtn" style="margin-left:auto">Entrar</button></label></div>
-  <div class="f" id="adminrow" hidden><label><span style="width:auto;flex:1">Administração</span><a class="tb b" href="admin.html" style="margin-left:auto;text-decoration:none">Abrir</a></label></div>
+  <div class="f" id="adminrow" hidden><label><span style="width:auto;flex:1">Administração</span><a class="tb b" href="admin.html" style="margin-left:auto;text-decoration:none">Abrir</a></label>
+    <label class="tog"><span>Ver separador Ano (teste)</span><input type="checkbox" id="yrtest"><i></i></label>
+    <label class="tog" id="yrdemo-row" hidden><span>Usar dados de exemplo</span><input type="checkbox" id="yrdemo"><i></i></label></div>
   <p class="note" id="setnote">Com sessão iniciada, os dados ficam guardados na nuvem e aparecem no iPhone e no PC.</p>
   <div class="cl" style="margin-top:18px">Apple Pay automático</div>
   <div id="apay"></div>
@@ -589,7 +598,7 @@ async function loadApp(){
   if(me){try{const [a,b]=await Promise.all([sb.rpc("is_admin"),sb.from("blocked_users").select("reason").maybeSingle()]);
     APP.admin=a.data===true;APP.blocked=!!b.data;APP.reason=b.data?b.data.reason||"":""}catch(e){}}
   else{APP.admin=false;APP.blocked=false}
-  document.title=APP.app_name;$("brandname").textContent=APP.app_name;
+  document.title=APP.app_name;yearTabUI();$("brandname").textContent=APP.app_name;
   const bn=$("banner");bn.hidden=!APP.banner;
   if(APP.banner)bn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><div><b>Aviso</b><span>'+esc(APP.banner)+'</span></div>';$("adminrow").hidden=!APP.admin;render();
 }
@@ -648,7 +657,7 @@ function notice(s){
     else if(B&&day>=5&&tout>0&&proj>B){k="warn";msg=`A este ritmo, gasta ${eur(proj)} este mês.`;sub=`O limite é ${eur(B)}. Tente gastar até ${eur(Math.floor(left/daysLeft))} por dia.`}
     else if(tin>0&&tout>tin){k="warn";msg=`Saiu mais do que entrou: ${eur(tout-tin)}.`;sub=g?`Assim, ${gn} fica parada.`:""}
     else if(top&&share>=50&&tout>=2000&&mt.length>=3){k="tip";msg=`${esc(top[0])} é ${share}% dos gastos.`;sub=g?`Gastar menos aqui ajuda a chegar a ${gn}.`:""}
-    else if(now.getMonth()===11&&day>=1&&!sessionStorage.getItem("yrseen")){k="good";msg=`A sua retrospetiva de ${now.getFullYear()} está pronta.`;sub="Veja no separador Ano."}
+    else if((now.getMonth()===11||now.getMonth()===0)&&!sessionStorage.getItem("yrseen")){k="good";msg=`A sua retrospetiva de ${now.getMonth()===0?now.getFullYear()-1:now.getFullYear()} está pronta.`;sub="Veja no separador Ano."}
     else if(done){k="good";msg="Todas as metas concluídas."}
     else if(g&&net>0&&net>=rem){k="good";msg=goalLine();sub="Junte-os na meta, em Metas."}
     else if(g&&!mt.length){k="good";msg=`Sem gastos este mês. Bom para ${gn}.`;sub=`Faltam ${eur(rem)}.`}
@@ -910,9 +919,23 @@ function limitCheck(before){const B=settings.budget||0;if(!B)return;const k=iso(
 }
 const monthSpent=()=>{const k=iso(new Date()).slice(0,7);return tx.filter(t=>t.kind!=="in"&&String(t.date).slice(0,7)===k).reduce((s,t)=>s+t.amount,0)};
 
+/* ---------- quando aparece o separador Ano ---------- */
+// Só em dezembro e janeiro (em janeiro mostra o ano que acabou). O administrador pode ligá-lo para testar.
+const yrTest=()=>{try{return APP.admin&&localStorage.getItem("wallet-yeartest")==="1"}catch(e){return false}};
+const yrDemo=()=>{try{return yrTest()&&localStorage.getItem("wallet-yeardemo")==="1"}catch(e){return false}};
+function yearSeason(){const m=new Date().getMonth();return m===11||m===0}
+function yearTabUI(){const on=yearSeason()||yrTest(),b=document.querySelector('#tabs button[data-t=year]');
+  b.hidden=!on;$("tabs").style.setProperty("--n",on?4:3);
+  $("yrtest").checked=yrTest();$("yrdemo").checked=yrDemo();$("yrdemo-row").hidden=!yrTest();
+  if(!on&&document.body.dataset.tab==="year")setTab("home");}
+$("yrtest").addEventListener("change",e=>{try{localStorage.setItem("wallet-yeartest",e.target.checked?"1":"0")}catch(x){}yearTabUI();if(e.target.checked)toast("Separador Ano ligado neste dispositivo.")});
+$("yrdemo").addEventListener("change",e=>{try{localStorage.setItem("wallet-yeardemo",e.target.checked?"1":"0")}catch(x){}if(document.body.dataset.tab==="year")renderYear()});
+function demoTx(Y){let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647,P=[["Comida","Lidl"],["Comida","Starbucks"],["Roupa","Zara"],["Transporte","CFL"],["Lazer","Kinepolis"],["Comida","McDonald's"],["Eletrónica","Fnac"]],o=[];
+  for(let i=0;i<150;i++){const m=Math.floor(r()*12),d=1+Math.floor(r()*27),pl=P[Math.floor(r()*P.length)];o.push({id:"d"+i,kind:"out",cat:pl[0],amount:[350,450,1250,2000,3999,890][Math.floor(r()*6)],desc:pl[1],method:r()>.5?"Apple Pay":"Cartão",date:`${Y}-${pad(m+1)}-${pad(d)}`,ts:i})}
+  for(let m=0;m<12;m++)o.push({id:"di"+m,kind:"in",cat:"Trabalho",amount:40000,desc:"",method:"Wero",date:`${Y}-${pad(m+1)}-01`,ts:900+m});return o}
 /* ---------- Ano: retrospetiva ---------- */
 function renderYear(){
-  const Y=view.getFullYear(),yt=tx.filter(t=>String(t.date||"").slice(0,4)===String(Y)),out=yt.filter(t=>t.kind!=="in"),inn=yt.filter(t=>t.kind==="in");
+  const nowD=new Date(),Y=(nowD.getMonth()===0&&!yrTest())?nowD.getFullYear()-1:view.getFullYear(),src=yrDemo()?demoTx(Y):tx,yt=src.filter(t=>String(t.date||"").slice(0,4)===String(Y)),out=yt.filter(t=>t.kind!=="in"),inn=yt.filter(t=>t.kind==="in");
   const el=$("year");
   if(!yt.length){el.innerHTML=`<div class="yrecap"><div class="yhero"><div class="yslot"></div><div class="ypaperwrap"><div class="ypaper"><div class="c"><div class="brand">${esc(APP.app_name||"Wallet")}</div><div class="ttl">Recibo do ano</div><div class="yy">${Y}</div><hr><div class="thanks">Ainda sem movimentos.<br>Volte quando tiver alguns.</div></div></div></div></div></div>`;return}
   const sum=a=>a.reduce((s,t)=>s+t.amount,0),tOut=sum(out),tIn=sum(inn),kept=tIn-tOut;
@@ -978,7 +1001,7 @@ function setTab(t){if(!TABS.includes(t))t="home";if(t==="year"){renderYear();try
   $("tabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
   try{localStorage.setItem("wallet-tab",t)}catch(e){}}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){setTab(b.dataset.t);scrollTo({top:0,behavior:"smooth"})}});
-{let t="home";try{t=localStorage.getItem("wallet-tab")||"home"}catch(e){}setTab(t)}
+{let t="home";try{t=localStorage.getItem("wallet-tab")||"home"}catch(e){}yearTabUI();setTab(t)}
 
 /* ---------- aparência ---------- */
 function setTheme(v){const R=document.documentElement;if(v==="light"||v==="dark")R.dataset.theme=v;else{v="auto";delete R.dataset.theme}
