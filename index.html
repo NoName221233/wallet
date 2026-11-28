@@ -122,6 +122,14 @@ h1{font:700 34px/1.1 -apple-system,"SF Pro Display",system-ui,sans-serif;margin:
 h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .primary{background:var(--blue);color:#fff}.primary:disabled{opacity:.6}
 .err{background:light-dark(#ffeceb,#3a1c1c);color:var(--red);border-radius:12px;padding:10px 14px;font-size:15px;margin:0 0 12px}
+.wrap{transition:transform .45s var(--spring),opacity .45s}body.paged .wrap{transform:translateX(-22%);opacity:.5}
+.page{position:fixed;inset:0;z-index:11;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 6px) max(4vw,16px) calc(env(safe-area-inset-bottom) + 40px);transform:translateX(100%);transition:transform .45s var(--spring);box-shadow:-12px 0 32px rgba(0,0,0,.1)}.page.open{transform:none}
+.page>*{max-width:640px;margin-left:auto;margin-right:auto}.page .f,.page .code{background:var(--card)}.page .cl{margin-top:24px}
+.pageh{position:sticky;top:0;z-index:1;background:var(--bg);margin-bottom:0}.ptitle{font-size:34px;margin-top:2px;margin-bottom:6px}
+.back{display:inline-flex;align-items:center;gap:2px;padding-left:0}.back svg{width:22px;height:22px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-160%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-size:15px;font-weight:500;z-index:30;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:transform .45s var(--spring)}.toast.show{transform:translate(-50%,0)}
+.toast:not(.show){box-shadow:none;opacity:0;transition:transform .45s var(--spring),opacity .3s}
+.page:not(.open){box-shadow:none;visibility:hidden;transition:transform .45s var(--spring),visibility 0s .45s,box-shadow 0s .45s}
 .rvamt{text-align:center;font:700 52px/1 -apple-system,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:6px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
@@ -198,6 +206,7 @@ input,select,textarea{font-size:17px}
   <div class="amt"><input id="amount" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Valor"><span>€</span></div>
   <div class="cl" id="catl">Categoria</div>
   <div class="chips" id="chips"></div>
+  <div class="f" id="srcrow" hidden><label><span>Outro</span><input id="src" placeholder="Ex.: Shopify, padrinho" maxlength="24" autocomplete="off"></label></div>
   <div class="f">
     <label><span>Descrição</span><input id="desc" placeholder="Ex.: Lidl, jantar, bilhete" maxlength="80"></label>
     <label><span>Como</span><select id="method"><option>Cartão</option><option>Apple Pay</option><option>Wero</option><option>Transferência</option><option>Dinheiro</option><option>Revolut</option></select></label>
@@ -206,9 +215,11 @@ input,select,textarea{font-size:17px}
   <button class="del" id="del" hidden>Apagar movimento</button>
 </div>
 
-<div class="sheet" id="set" role="dialog" aria-modal="true" aria-labelledby="settitle">
-  <div class="grab"></div>
-  <div class="sh"><button class="tb" id="scancel">Fechar</button><h3 id="settitle">Definições</h3><button class="tb b" id="ssave">Guardar</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="page" id="set" role="dialog" aria-modal="true" aria-labelledby="settitle">
+  <div class="sh pageh"><button class="tb back" id="scancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Voltar</button><button class="tb b" id="ssave">Guardar</button></div>
+  <h1 class="ptitle" id="settitle">Definições</h1>
   <div class="cl">Quanto quero gastar por mês, no máximo</div>
   <div class="f"><label><span>Limite</span><input id="budget" inputmode="decimal" placeholder="Ex.: 300"></label></div>
   <div class="cl">Cópia de segurança</div>
@@ -270,7 +281,7 @@ input,select,textarea{font-size:17px}
 <script>
 {
 const OUT=[["Comida","#ff9f0a"],["Compras","#ff2d55"],["Eletrónica","#30b0c7"],["Roupa","#af52de"],["Transporte","#5ac8fa"],["Lazer","#5856d6"],["Contas","#8e8e93"],["Saúde","#34c759"],["Outros","#a2845e"]];
-const IN=[["Mãe","#ff2d55"],["Tia","#ff9f0a"],["Avó","#af52de"],["Trabalho","#007aff"],["Vinted","#09b1ba"],["Outro","#8e8e93"]];
+const IN=[["Mãe","#ff2d55"],["Pai","#5856d6"],["Tia","#ff9f0a"],["Avó","#af52de"],["Trabalho","#007aff"],["Vinted","#09b1ba"]];
 const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -432,21 +443,23 @@ $("gdel").addEventListener("click",async()=>{
 
 /* ---------- folha de movimento ---------- */
 function chips(){
-  const list=kind==="in"?IN:OUT;
-  if(!list.some(x=>x[0]===cat))cat=list[0][0];
+  const list=kind==="in"?IN:OUT,custom=kind==="in"&&!!cat&&!list.some(x=>x[0]===cat);
+  if(!custom&&!list.some(x=>x[0]===cat))cat=list[0][0];
+  $("srcrow").hidden=kind!=="in";if(kind==="in"&&document.activeElement!==$("src"))$("src").value=custom?cat:"";
   $("catl").textContent=kind==="in"?"De quem ou de onde":"Categoria";
   $("chips").innerHTML=list.map(([n])=>`<button type="button" data-c="${esc(n)}" class="${n===cat?"on":""}">${esc(n)}</button>`).join("");
   $("seg").classList.toggle("r",kind==="in");
 }
 function fitAmt(){const v=$("amount").value||$("amount").placeholder;$("amount").style.width=Math.max(1.5,v.length*.62+.3)+"em"}
 $("amount").addEventListener("input",fitAmt);
-function open(s){$("scrim").classList.add("open");s.classList.add("open")}
-function close(){if($("review").classList.contains("open"))rvLater=true;$("scrim").classList.remove("open");["sheet","set","login","review","goal","mpick"].forEach(i=>$(i).classList.remove("open"));$("mname").setAttribute("aria-expanded","false")}
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),3200)}
+function open(s){if(s.classList.contains("page"))document.body.classList.add("paged");else $("scrim").classList.add("open");s.classList.add("open")}
+function close(){if($("review").classList.contains("open"))rvLater=true;$("scrim").classList.remove("open");document.body.classList.remove("paged");["sheet","set","login","review","goal","mpick"].forEach(i=>$(i).classList.remove("open"));$("mname").setAttribute("aria-expanded","false")}
 let rvLater=false;
 function nextReview(){
   const q=tx.filter(t=>t.auto).sort((a,b)=>a.ts-b.ts),R=$("review");
   if(!q.length||rvLater){R.classList.remove("open");if(!document.querySelector(".sheet.open"))$("scrim").classList.remove("open");return}
-  if(document.querySelector(".sheet.open:not(#review)"))return;
+  if(document.querySelector(".sheet.open:not(#review),.page.open"))return;
   const t=q[0];if(R.classList.contains("open")&&R.dataset.id===t.id){$("rvcount").textContent=q.length>1?"1 de "+q.length:"";return}
   R.dataset.id=t.id;
   $("rvamt").textContent=eur(t.amount);
@@ -477,7 +490,8 @@ function openTx(t,pre){
   chips();open($("sheet"));
   if(!t&&!pre)setTimeout(()=>$("amount").focus(),350);
 }
-$("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;kind=b.dataset.k;
+$("src").addEventListener("input",e=>{const v=e.target.value.trim().slice(0,24);if(v){cat=v;$("chips").querySelectorAll("button").forEach(x=>x.classList.remove("on"))}else{cat=IN[0][0];chips()}});
+$("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;kind=b.dataset.k;cat=(kind==="in"?IN:OUT)[0][0];
   $("method").value=kind==="in"?"Wero":"Cartão";chips()});
 $("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;chips()});
 $("add").addEventListener("click",()=>openTx());
@@ -561,7 +575,7 @@ $("lform").addEventListener("submit",async e=>{
   if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)){lerr("Esse e-mail não parece válido. Confirme se está bem escrito.");$("lemail").focus();return}
   if(password.length<6){lerr("A palavra-passe precisa de pelo menos 6 caracteres.");$("lpass").focus();return}
   lerr("");const b=$("lgo"),label=b.textContent;b.disabled=true;b.textContent="Um momento…";
-  let r;try{r=lmode==="new"?await sb.auth.signUp({email,password,options:{data:{name}}}):await sb.auth.signInWithPassword({email,password})}catch(err){r={error:err}}
+  let r;try{r=lmode==="new"?await sb.auth.signUp({email,password,options:{data:{name},emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email,password})}catch(err){r={error:err}}
   b.disabled=false;b.textContent=label;
   if(r.error){lerr(authErr(r.error.message));return}
   if(lmode==="new"&&!r.data.session){setMode("in");lerr("Conta criada. Confirme o e-mail que recebeu e depois toque em Entrar.");return}
@@ -601,6 +615,8 @@ loadLocal();render();
 if(!sb){status("Neste dispositivo")}
 else{
   status("A ligar…");
+  if(/type=(signup|email)/.test(location.hash))setTimeout(()=>toast("E-mail confirmado. Bem-vindo!"),900);
+  else if(/error_description/.test(location.hash))setTimeout(()=>toast("O link expirou. Entre com e-mail e palavra-passe."),900);
   sb.auth.onAuthStateChange((ev,session)=>{
     const was=me&&me.id;me=session?session.user:null;acctUI();
     if(me&&me.id!==was)sync();
