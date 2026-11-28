@@ -19,8 +19,25 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.45 Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:980px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 24px) 16px 60px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 60px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -16px 8px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;
+ background:light-dark(rgba(242,242,247,.72),rgba(0,0,0,.6));-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:500;font-size:17px}
+.brand i{font-style:normal;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--blue);color:#fff;font-size:16px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pillbtn{border:0;border-radius:999px;padding:8px 16px;font:500 14px Poppins,system-ui,sans-serif;background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.1));color:var(--blue);text-decoration:none;cursor:pointer;white-space:nowrap}
+.atabs{position:sticky;top:calc(env(safe-area-inset-top) + 56px);z-index:4;display:flex;gap:4px;padding:4px;margin:0 0 18px;border-radius:999px;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none;
+ background:light-dark(rgba(255,255,255,.7),rgba(40,40,44,.65));-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.8),rgba(255,255,255,.12)),inset 0 0 0 .5px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.4))}
+.atabs::-webkit-scrollbar{display:none}
+.atabs button{flex:none;background:none;color:var(--ink2);border-radius:999px;padding:9px 18px;font-size:14px;transition:background .3s,color .3s}
+.atabs button[aria-selected=true]{background:var(--card);color:var(--blue);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+[data-page]{animation:fade .35s cubic-bezier(.32,.72,0,1) both}@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.card[data-page=app]>h2,.card[data-page=users]>h2,.card[data-page=icon]>h2{display:none}
+.head{margin:14px 0 18px}.head h1{margin:0}.head .sub{margin:2px 0 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border-radius:20px;padding:16px 18px;box-shadow:0 10px 30px light-dark(rgba(0,0,0,.05),rgba(0,0,0,.3))}
+.stat small{display:block;font-size:13px;color:var(--ink2)}.stat b{display:block;font-size:28px;font-weight:500;font-variant-numeric:tabular-nums;margin-top:2px}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.head h1{font-size:28px}}
 h1{font-size:32px;font-weight:500;margin:0}h2{font-size:20px;font-weight:500;margin:0 0 4px}
 .sub{color:var(--ink2);font-size:14px;margin:0 0 16px}
 .card{background:var(--card);border-radius:24px;padding:22px;margin-bottom:16px;box-shadow:0 10px 30px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.3))}
@@ -39,7 +56,7 @@ td b{font-weight:500;display:block}td small{color:var(--ink2)}
 .ok{background:light-dark(rgba(36,138,61,.12),rgba(48,209,88,.2));color:var(--green)}.no{background:light-dark(rgba(215,0,21,.1),rgba(255,69,58,.2));color:var(--red)}
 .act{display:flex;gap:6px;align-items:center;justify-content:flex-end}.act input{width:160px;padding:8px 10px;font-size:13px}.act button{padding:8px 12px;font-size:13px}
 .note{font-size:14px;color:var(--ink2)}.note code{background:var(--card2);border-radius:6px;padding:1px 6px}
-.center{max-width:380px;margin:12vh auto 0}
+.center{max-width:380px;margin:calc(env(safe-area-inset-top) + 12vh) auto 0}
 @media(max-width:720px){.row2{grid-template-columns:1fr}thead{display:none}tr{display:block;border-bottom:.5px solid var(--line);padding:8px 0}td{display:block;border:0;padding:4px 0}.act{justify-content:flex-start}}
 </style>
 </head>
@@ -56,9 +73,26 @@ td b{font-weight:500;display:block}td small{color:var(--ink2)}
   </div>
 
   <div id="panel" hidden>
-    <header><div><h1>Administração</h1><p class="sub" id="who" style="margin:4px 0 0"></p></div><div><a href="./"><button class="ghost" type="button">Abrir a app</button></a> <button class="ghost" id="out" type="button">Sair</button></div></header>
+    <nav class="top">
+      <div class="brand"><i>W</i><span id="brand">Wallet</span></div>
+      <div class="tools"><a class="pillbtn" href="./">Abrir a app</a><button class="pillbtn" id="out" type="button">Sair</button></div>
+    </nav>
+    <header class="head"><h1 id="ptitle">Resumo</h1><p class="sub" id="who"></p></header>
+    <div class="atabs" id="atabs" role="tablist">
+      <button type="button" role="tab" data-p="home">Resumo</button>
+      <button type="button" role="tab" data-p="app">Aplicação</button>
+      <button type="button" role="tab" data-p="users">Utilizadores</button>
+      <button type="button" role="tab" data-p="icon">Ícone e nome</button>
+    </div>
+    <section class="card" data-page="home" style="margin-bottom:16px"><h2>Bem-vindo</h2><p class="note" style="margin:0">Escolha uma secção acima: <b>Aplicação</b> para o nome, o aviso amarelo e os limites; <b>Utilizadores</b> para ver e bloquear contas; <b>Ícone e nome</b> para o que aparece no ecrã principal.</p></section>
+    <div class="stats" data-page="home">
+      <div class="stat"><small>Utilizadores</small><b id="s-users">—</b></div>
+      <div class="stat"><small>Ativos</small><b id="s-active">—</b></div>
+      <div class="stat"><small>Bloqueados</small><b id="s-blocked">—</b></div>
+      <div class="stat"><small>Movimentos</small><b id="s-tx">—</b></div>
+    </div>
 
-    <section class="card">
+    <section class="card" data-page="app">
       <h2>Aplicação</h2>
       <p class="sub">Muda para todos os utilizadores na próxima vez que abrirem a app.</p>
       <div class="row2">
@@ -72,13 +106,13 @@ td b{font-weight:500;display:block}td small{color:var(--ink2)}
       <button id="save" type="button">Guardar</button><span class="msg" id="smsg"></span>
     </section>
 
-    <section class="card">
+    <section class="card" data-page="users">
       <h2>Utilizadores</h2>
       <p class="sub">Uma pessoa bloqueada continua a ver os seus dados, mas não pode adicionar, mudar nem apagar nada.</p>
       <div style="overflow-x:auto"><table><thead><tr><th>Pessoa</th><th>Desde</th><th>Movimentos</th><th>Metas</th><th>Estado</th><th></th></tr></thead><tbody id="users"></tbody></table></div>
     </section>
 
-    <section class="card">
+    <section class="card" data-page="icon">
       <h2>Ícone e nome no ecrã principal</h2>
       <p class="note">O ícone e o nome por baixo dele ficam no telemóvel e no PC quando a app é instalada, por isso não mudam a partir daqui.
       Para mudar o ícone, substitua <code>icon-180.png</code>, <code>icon-192.png</code> e <code>icon-512.png</code> no GitHub (mesmos nomes e tamanhos).
@@ -106,11 +140,13 @@ async function enter(){
 }
 async function loadCfg(){
   const {data}=await sb.from("app_config").select("*").maybeSingle();if(!data)return;
-  $("name").value=data.app_name;$("banner").value=data.banner;$("maxg").value=data.max_goals;$("maxt").value=data.max_tx_per_day;
+  $("name").value=data.app_name;$("brand").textContent=data.app_name;$("banner").value=data.banner;$("maxg").value=data.max_goals;$("maxt").value=data.max_tx_per_day;
 }
 async function loadUsers(){
   const {data,error}=await sb.rpc("admin_list_users");
   if(error){$("users").innerHTML='<tr><td colspan="6">Não foi possível carregar.</td></tr>';return}
+  const bl=data.filter(u=>u.blocked).length;$("s-users").textContent=data.length;$("s-blocked").textContent=bl;$("s-active").textContent=data.length-bl;
+  $("s-tx").textContent=data.reduce((s,u)=>s+Number(u.tx_count||0),0).toLocaleString("pt-PT");
   $("users").innerHTML=data.map(u=>`<tr data-id="${esc(u.user_id)}">
     <td><b>${esc(u.name||"Sem nome")}</b><small>${esc(u.email)}</small></td>
     <td>${day(u.created_at)}<br><small>última vez: ${day(u.last_sign_in)}</small></td>
@@ -141,6 +177,12 @@ $("lform").addEventListener("submit",async e=>{
   enter();
 });
 $("out").addEventListener("click",async()=>{await sb.auth.signOut();location.reload()});
+const TITLES={home:"Resumo",app:"Aplicação",users:"Utilizadores",icon:"Ícone e nome"};
+function show(p){if(!TITLES[p])p="home";document.querySelectorAll("[data-page]").forEach(el=>el.hidden=el.dataset.page!==p);
+  document.querySelectorAll("#atabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.p===p));$("ptitle").textContent=TITLES[p];
+  try{history.replaceState(null,"","#"+p)}catch(e){}}
+$("atabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.p)});
+show(location.hash.slice(1));
 enter();
 })();
 </script>
