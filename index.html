@@ -543,7 +543,7 @@ function apayUI(){
   $("apgen").textContent=apToken?"Gerar novo":"Gerar código";
   $("apgen").addEventListener("click",genToken);
   if(!apToken)return;
-  $("apout").innerHTML='<ol class="steps"><li>Atalhos → Automação → + → Transação.</li><li>Escolha os seus cartões e "Executar imediatamente".</li><li>Ação "Obter conteúdo do URL", método POST, com os dados abaixo.</li></ol><div class="cl">URL</div><div class="code" id="apurl"></div><div class="cl">Cabeçalho apikey</div><div class="code" id="apkey"></div><div class="cl">Corpo JSON</div><div class="code" id="apbody"></div><p class="note">O código é só seu: não o partilhe. Se o perder, gere um novo e o antigo deixa de funcionar.</p>';
+  $("apout").innerHTML='<ol class="steps"><li>Atalhos → Automação → + → Transação.</li><li>Escolha os seus cartões e "Executar imediatamente".</li><li>Ação "Obter conteúdo do URL", método POST, com os dados abaixo.</li></ol><div class="cl">URL</div><div class="code" id="apurl"></div><div class="cl">API key</div><div class="code" id="apkey"></div><div class="cl">Corpo JSON</div><div class="code" id="apbody"></div><p class="note">O código é só seu: não o partilhe. Se o perder, gere um novo e o antigo deixa de funcionar.</p>';
   $("apurl").textContent=CFG.url.replace(/\/$/,"")+"/rest/v1/rpc/wallet_add_payment";
   $("apkey").textContent=CFG.anonKey;
   $("apbody").textContent="p_token = "+apToken+"\np_amount = (variável Montante)\np_merchant = (variável Comerciante)\np_cat = (opcional: Escolher do menu)";
