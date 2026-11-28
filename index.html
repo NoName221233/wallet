@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>Wallet</title>
-<script>try{const t=localStorage.getItem("wallet-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>if(/Electron/.test(navigator.userAgent))document.documentElement.classList.add("desk");try{const t=localStorage.getItem("wallet-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -255,6 +255,24 @@ body[data-tab=home] .pg-goals,body[data-tab=sum] .pg-goals,body[data-tab=goals] 
 /* troca de separador suave */
 body[data-tab] .grid{animation:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* conta e olho da palavra-passe */
+.avatar{font:500 15px Poppins,system-ui,sans-serif;color:#fff!important;background:linear-gradient(135deg,#0a84ff,#5e5ce6)!important}
+.avatar svg{width:20px;height:20px}
+.month{display:flex;gap:10px;align-items:center}
+.accthead{display:flex;align-items:center;gap:14px;margin:6px 4px 18px}
+.accthead b{display:block;font-size:19px;font-weight:500}.accthead small{display:block;color:var(--ink2);font-size:14px;overflow-wrap:anywhere}
+.bigav{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font:500 24px Poppins,system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#0a84ff,#5e5ce6)}
+.bigav svg{width:30px;height:30px}
+.acctlist button{display:flex;width:100%;align-items:center;justify-content:space-between;border:0;background:none;color:var(--ink);font:300 16px inherit;font-family:inherit;padding:0 14px;min-height:50px;cursor:pointer}
+.acctlist button+button{border-top:.5px solid var(--line)}.acctlist i{font-style:normal;color:var(--ink2);font-size:20px}
+#acin,#acout{margin-top:10px}
+.pwrow{position:relative;display:block;flex:1;width:100%}.pwrow input{padding-right:44px}
+.eye{position:absolute;right:0;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:var(--ink2);display:grid;place-items:center;cursor:pointer;border-radius:10px}
+.eye svg{width:20px;height:20px}.eye .slash{display:none}.eye.on .slash{display:block}.eye.on{color:var(--blue)}
+/* app do PC: espaço para os botões de minimizar/fechar e zona para arrastar a janela */
+html.desk body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(titlebar-area-height,36px);-webkit-app-region:drag;app-region:drag;z-index:4;pointer-events:none}
+html.desk .wrap header{padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 8px)}
+html.desk .fab .brand{-webkit-app-region:drag;app-region:drag}
 /* folhas fechadas: invisíveis e sem apanhar cliques (corrige o "fantasma" no PC) */
 .sheet:not(.open){visibility:hidden;pointer-events:none;transition:transform .45s var(--spring),opacity .3s,visibility 0s .45s}
 .sheet.open{visibility:visible}
@@ -301,6 +319,7 @@ body[data-tab] .grid{animation:none}
       <button class="mname" id="mname" aria-haspopup="dialog" aria-expanded="false"><span id="mlabel">Novembro</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
     <div class="month">
+      <button class="ib avatar" id="me" aria-label="Conta" type="button"><span id="meini"></span></button>
       <button class="ib" id="gear" aria-label="Definições"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M19.34 10.05 L22.05 10.27 L22.05 13.73 L19.34 13.95 L18.57 15.81 L20.33 17.89 L17.89 20.33 L15.81 18.57 L13.95 19.34 L13.73 22.05 L10.27 22.05 L10.05 19.34 L8.19 18.57 L6.11 20.33 L3.67 17.89 L5.43 15.81 L4.66 13.95 L1.95 13.73 L1.95 10.27 L4.66 10.05 L5.43 8.19 L3.67 6.11 L6.11 3.67 L8.19 5.43 L10.05 4.66 L10.27 1.95 L13.73 1.95 L13.95 4.66 L15.81 5.43 L17.89 3.67 L20.33 6.11 L18.57 8.19Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
     </div>
   </header>
@@ -384,6 +403,17 @@ body[data-tab] .grid{animation:none}
   <div id="apay"></div>
 </div>
 
+<div class="sheet" id="acctsheet" role="dialog" aria-modal="true" aria-labelledby="actitle">
+  <div class="grab"></div>
+  <div class="sh"><span style="width:80px"></span><h3 id="actitle">Conta</h3><button class="tb b" id="acclose" type="button">OK</button></div>
+  <div class="accthead"><div class="bigav" id="acav"></div><div><b id="acname">Sem sessão</b><small id="acmail"></small></div></div>
+  <div class="f acctlist">
+    <button type="button" id="acset"><span>Definições</span><i>›</i></button>
+    <button type="button" id="acadmin" hidden><span>Administração</span><i>›</i></button>
+  </div>
+  <button class="del primary" id="acin" type="button">Entrar ou criar conta</button>
+  <button class="del" id="acout" type="button" hidden>Terminar sessão</button>
+</div>
 <div class="sheet" id="login" role="dialog" aria-modal="true" aria-labelledby="logtitle">
   <div class="grab"></div>
   <div class="sh"><button class="tb" id="lcancel">Agora não</button><h3 id="logtitle">Conta</h3><span style="width:80px"></span></div>
@@ -392,7 +422,7 @@ body[data-tab] .grid{animation:none}
     <div class="f">
       <label id="lnamerow"><span>Nome</span><input id="lname" autocomplete="given-name" maxlength="30" placeholder="O seu nome"></label>
       <label><span>E-mail</span><input id="lemail" type="email" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="nome@exemplo.com"></label>
-      <label><span>Palavra-passe</span><input id="lpass" type="password" autocomplete="new-password" placeholder="Mínimo 10, letras e números"></label>
+      <label><span>Palavra-passe</span><span class="pwrow"><input id="lpass" type="password" autocomplete="new-password" placeholder="Mínimo 10, letras e números"><button type="button" class="eye" data-eye aria-label="Mostrar palavra-passe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></span></label>
     </div>
     <div class="err" id="lmsg" role="alert" hidden></div>
     <button class="del primary" id="lgo" type="submit">Criar conta</button>
@@ -521,7 +551,12 @@ function bars(el,rows,total,kindOf){
   el.innerHTML=rows.map(([n,v])=>`<div class="bar"><div class="t"><span>${esc(n)}</span><span>${eur(v)}</span></div><div class="track"><div class="fill" data-w="${total?Math.max(3,v/total*100):0}" style="background:${color(kindOf,n)}"></div></div></div>`).join("");
   requestAnimationFrame(()=>el.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%"));
 }
-function hello(){const n=String((me&&me.user_metadata&&me.user_metadata.name)||"").trim();$("hello").textContent=n?"Olá, "+n.split(/\s+/)[0]:"Olá"}
+const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+function meUI(){const n=String((me&&me.user_metadata&&me.user_metadata.name)||"").trim(),ini=n?n[0].toUpperCase():(me&&me.email?me.email[0].toUpperCase():"");
+  $("meini").innerHTML=ini?esc(ini):PERSON;$("acav").innerHTML=ini?esc(ini):PERSON;
+  $("acname").textContent=me?(n||"A sua conta"):"Sem sessão";$("acmail").textContent=me?me.email:"Entre para ver os seus dados no iPhone e no PC.";
+  $("acin").hidden=!!me||!sb;$("acout").hidden=!me;$("acadmin").hidden=!APP.admin}
+function hello(){meUI();const n=String((me&&me.user_metadata&&me.user_metadata.name)||"").trim();$("hello").textContent=n?"Olá, "+n.split(/\s+/)[0]:"Olá"}
 /* ---------- cartão de avisos: uma mensagem clara conforme os gastos e as metas ---------- */
 const NI={warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/></svg>',
  tip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>',
@@ -681,7 +716,7 @@ function fitAmt(){const v=$("amount").value||$("amount").placeholder;$("amount")
 $("amount").addEventListener("input",fitAmt);
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),3200)}
 function open(s){if(s.classList.contains("page"))document.body.classList.add("paged");else $("scrim").classList.add("open");s.classList.add("open")}
-function close(){if($("review").classList.contains("open"))rvLater=true;$("scrim").classList.remove("open");document.body.classList.remove("paged");["sheet","set","login","review","goal","mpick","aside"].forEach(i=>$(i).classList.remove("open"));$("mname").setAttribute("aria-expanded","false")}
+function close(){if($("review").classList.contains("open"))rvLater=true;$("scrim").classList.remove("open");document.body.classList.remove("paged");["sheet","set","login","review","goal","mpick","aside","acctsheet"].forEach(i=>$(i).classList.remove("open"));$("mname").setAttribute("aria-expanded","false")}
 let rvLater=false;
 function nextReview(){
   const q=tx.filter(t=>t.auto).sort((a,b)=>a.ts-b.ts),R=$("review");
@@ -757,6 +792,17 @@ $("mpdone").addEventListener("click",close);
 /* e-mail sempre inteiro: reduz a letra se for muito comprido */
 {const e=$("lemail"),fit=()=>{e.style.fontSize="";let s=16;while(e.scrollWidth>e.clientWidth&&s>12){s-=.5;e.style.fontSize=s+"px"}};
  e.addEventListener("input",fit);e.addEventListener("focus",fit)}
+/* ---------- conta ---------- */
+$("me").addEventListener("click",()=>{meUI();open($("acctsheet"))});
+$("acclose").addEventListener("click",close);
+$("acset").addEventListener("click",()=>{close();setTimeout(()=>$("gear").click(),250)});
+$("acadmin").addEventListener("click",()=>{location.href="admin.html"});
+$("acin").addEventListener("click",()=>{close();setTimeout(()=>{setMode("new");open($("login"))},250)});
+$("acout").addEventListener("click",()=>{close();if(me)$("acctbtn").click()});
+/* olho: ver a palavra-passe enquanto escreve */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-eye]");if(!b)return;e.preventDefault();
+  const i=b.parentElement.querySelector("input"),show=i.type==="password";i.type=show?"text":"password";b.classList.toggle("on",show);
+  b.setAttribute("aria-label",show?"Esconder palavra-passe":"Mostrar palavra-passe");i.focus()});
 /* ---------- separadores ---------- */
 const TABS=["home","goals","sum"];
 function setTab(t){if(!TABS.includes(t))t="home";document.body.dataset.tab=t;$("tabs").style.setProperty("--ti",TABS.indexOf(t));
@@ -770,7 +816,8 @@ function setTheme(v){const R=document.documentElement;if(v==="light"||v==="dark"
   $("theme").classList.toggle("f1",v==="light");$("theme").classList.toggle("f2",v==="dark");
   const dark=v==="dark"||(v==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
   document.querySelectorAll('meta[name=theme-color]').forEach(m=>{m.content=dark?"#000000":"#f2f2f7";if(v!=="auto")m.removeAttribute("media")});
-  try{localStorage.setItem("wallet-theme",v)}catch(e){}}
+  try{localStorage.setItem("wallet-theme",v)}catch(e){}
+  try{window.walletDesktop&&window.walletDesktop.theme(dark)}catch(e){}}
 $("theme").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setTheme(b.dataset.v)});
 {let v="auto";try{v=localStorage.getItem("wallet-theme")||"auto"}catch(e){}setTheme(v)}
 
