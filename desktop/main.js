@@ -6,12 +6,12 @@ const { autoUpdater } = require("electron-updater");
 
 // Atualizações: procura uma versão nova ao abrir e de 4 em 4 horas e descarrega-a em silêncio.
 // Quando está pronta, aparece uma notificação do Windows e um botão "Atualizar" na app;
-// só instala quando a pessoa carrega no botão (ou quando fecha a app).
+// só instala quando a pessoa carrega no botão. Nunca instala sozinha ao fechar.
 let pending = null;
 function tellPage() { if (pending && win && !win.isDestroyed()) win.webContents.send("wallet-update", pending); }
 function startUpdates() {
   autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.autoInstallOnAppQuit = false;
   autoUpdater.on("error", () => {});
   autoUpdater.on("update-downloaded", (info) => {
     pending = { version: info && info.version ? String(info.version) : "" };
