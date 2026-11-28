@@ -126,3 +126,6 @@ begin
 end $$;
 revoke all on function public.wallet_add_payment(text, text, text, text, text) from public;
 grant execute on function public.wallet_add_payment(text, text, text, text, text) to anon, authenticated;
+
+-- ============ Metas de poupança (guardadas com as definições) ============
+alter table public.settings add column if not exists goals jsonb not null default '[]'::jsonb;
