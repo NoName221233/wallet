@@ -1,6 +1,7 @@
-// Cole aqui os dados do seu projeto Supabase (Project Settings → API).
-// Use SÓ a chave "anon public". NUNCA a "service_role".
+// Projeto Supabase da Wallet. A chave "anon" é pública de propósito:
+// os dados estão protegidos pelas regras RLS (cada pessoa só vê os seus).
+// NUNCA ponha aqui a chave "service_role".
 window.CARTEIRA_CONFIG = {
-  url: "",      // ex.: "https://abcdefgh.supabase.co"
-  anonKey: ""   // ex.: "eyJhbGciOi..."
+  url: "https://uzfsttyvnrpjpzccssod.supabase.co",
+  anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV6ZnN0dHl2bnJwanB6Y2Nzc29kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzQyMTAsImV4cCI6MjExMTQ1MDIxMH0.2sYMEGzPlbm-EV31MQ1Teuql23ypZnEnASfnfg9aAEY"
 };

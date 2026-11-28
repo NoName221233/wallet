@@ -53,11 +53,15 @@ create policy "own token" on public.shortcut_tokens
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 revoke all on public.shortcut_tokens from anon;
 
+-- Acesso para quem tem sessão iniciada (as regras RLS acima continuam a aplicar-se).
+grant select, insert, update, delete on public.transactions, public.settings, public.shortcut_tokens to authenticated;
+
 -- O atalho chama esta função. Só aceita o código secreto de cada pessoa,
 -- e só consegue ADICIONAR uma saída: não lê nem apaga nada.
-create or replace function public.wallet_add_payment(p_token text, p_amount text, p_merchant text default '')
+drop function if exists public.wallet_add_payment(text, text, text);
+create or replace function public.wallet_add_payment(p_token text, p_amount text, p_merchant text default '', p_cat text default '')
 returns text language plpgsql security definer set search_path = public as $$
-declare uid uuid; s text; cents integer; m text := left(coalesce(p_merchant, ''), 80); c text;
+declare uid uuid; s text; cents integer; m text := left(coalesce(p_merchant, ''), 80); c text; chosen boolean := false;
   t bigint := floor(extract(epoch from clock_timestamp()) * 1000);
 begin
   if p_token is null or length(p_token) < 32 then raise exception 'invalid token'; end if;
@@ -67,17 +71,22 @@ begin
   if s ~ ',[0-9]{1,2}$' then s := replace(replace(s, '.', ''), ',', '.'); else s := replace(s, ',', ''); end if;
   cents := round(s::numeric * 100);
   if cents <= 0 or cents > 1000000 then raise exception 'invalid amount'; end if;
-  c := case
-    when m ~* '(lidl|aldi|delhaize|cactus|auchan|carrefour|match|mcdonald|burger|kfc|restaurant|cafe|café|bakery|boulangerie|pizza|sushi)' then 'Comida'
-    when m ~* '(zara|weekday|foot ?locker|h&m|nike|adidas|primark|pull|bershka|zalando)' then 'Roupa'
-    when m ~* '(cfl|uber|bolt|total|shell|aral|esso|parking|luxtram|mobiliteit)' then 'Transporte'
-    when m ~* '(cinema|kinepolis|ticket|spotify|netflix|steam|playstation)' then 'Lazer'
-    when m ~* '(pharma|apotheke|pharmacie)' then 'Saúde'
-    else 'Outros' end;
+  if p_cat in ('Comida','Compras','Eletrónica','Roupa','Transporte','Lazer','Contas','Saúde','Outros') then
+    c := p_cat; chosen := true;
+  else
+    c := case
+      when m ~* '(fnac|media ?markt|saturn|apple|darty|boulanger|cdiscount|amazon)' then 'Eletrónica'
+      when m ~* '(lidl|aldi|delhaize|cactus|auchan|carrefour|match|mcdonald|burger|kfc|restaurant|cafe|café|bakery|boulangerie|pizza|sushi)' then 'Comida'
+      when m ~* '(zara|weekday|foot ?locker|h&m|nike|adidas|primark|bershka|zalando)' then 'Roupa'
+      when m ~* '(cfl|uber|bolt|total|shell|aral|esso|parking|luxtram|mobiliteit)' then 'Transporte'
+      when m ~* '(cinema|kinepolis|ticket|spotify|netflix|steam|playstation)' then 'Lazer'
+      when m ~* '(pharma|apotheke|pharmacie)' then 'Saúde'
+      else 'Outros' end;
+  end if;
   insert into transactions (id, user_id, kind, cat, amount, note, method, day, ts, auto)
   values ('ap' || t || substr(md5(random()::text), 1, 4), uid, 'out', c, cents, m, 'Apple Pay',
-          (now() at time zone 'Europe/Luxembourg')::date, t, true);
+          (now() at time zone 'Europe/Luxembourg')::date, t, not chosen);
   return 'ok';
 end $$;
-revoke all on function public.wallet_add_payment(text, text, text) from public;
-grant execute on function public.wallet_add_payment(text, text, text) to anon, authenticated;
+revoke all on function public.wallet_add_payment(text, text, text, text) from public;
+grant execute on function public.wallet_add_payment(text, text, text, text) to anon, authenticated;

@@ -98,6 +98,7 @@ h1{font:700 34px/1.1 -apple-system,"SF Pro Display",system-ui,sans-serif;margin:
 .badge{font-size:11px;font-weight:600;color:#fff;background:var(--blue);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
 .code{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;background:var(--card2);border-radius:10px;padding:10px 12px;margin:0 0 12px;-webkit-user-select:all;user-select:all}
 .steps{font-size:14px;color:var(--ink2);margin:0 4px 14px;padding-left:20px}.steps li{margin-bottom:4px}
+.rvamt{text-align:center;font:700 52px/1 -apple-system,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:6px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -193,9 +194,19 @@ h1{font:700 34px/1.1 -apple-system,"SF Pro Display",system-ui,sans-serif;margin:
   <p class="note" id="lmsg"></p>
 </div>
 
+<div class="sheet" id="review" role="dialog" aria-modal="true" aria-labelledby="rvtitle">
+  <div class="grab"></div>
+  <div class="sh"><button class="tb" id="rvlater">Depois</button><h3 id="rvtitle">Transação</h3><span class="lbl" id="rvcount" style="width:64px;text-align:right"></span></div>
+  <div class="rvamt" id="rvamt"></div>
+  <p class="sub" id="rvwhere" style="text-align:center;margin:6px 0 20px"></p>
+  <div class="cl">O que compraste?</div>
+  <div class="chips" id="rvchips"></div>
+  <div class="f"><label><span>Nota</span><input id="rvnote" placeholder="Opcional, ex.: auscultadores" maxlength="60"></label></div>
+</div>
+
 <script>
 {
-const OUT=[["Comida","#ff9f0a"],["Compras","#ff2d55"],["Roupa","#af52de"],["Transporte","#5ac8fa"],["Lazer","#5856d6"],["Contas","#8e8e93"],["Saúde","#34c759"],["Outros","#a2845e"]];
+const OUT=[["Comida","#ff9f0a"],["Compras","#ff2d55"],["Eletrónica","#30b0c7"],["Roupa","#af52de"],["Transporte","#5ac8fa"],["Lazer","#5856d6"],["Contas","#8e8e93"],["Saúde","#34c759"],["Outros","#a2845e"]];
 const IN=[["Mãe","#ff2d55"],["Tia","#ff9f0a"],["Avó","#af52de"],["Trabalho","#007aff"],["Vinted","#09b1ba"],["Outro","#8e8e93"]];
 const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const $=id=>document.getElementById(id);
@@ -295,6 +306,7 @@ function render(){
   const sort=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
   bars($("cats"),sort(bc),tout,"out");
   bars($("srcs"),sort(bs),tin,"in");
+  nextReview();
 }
 
 /* ---------- folha de movimento ---------- */
@@ -308,7 +320,30 @@ function chips(){
 function fitAmt(){const v=$("amount").value||$("amount").placeholder;$("amount").style.width=Math.max(1.5,v.length*.62+.3)+"em"}
 $("amount").addEventListener("input",fitAmt);
 function open(s){$("scrim").classList.add("open");s.classList.add("open")}
-function close(){$("scrim").classList.remove("open");["sheet","set","login"].forEach(i=>$(i).classList.remove("open"))}
+function close(){if($("review").classList.contains("open"))rvLater=true;$("scrim").classList.remove("open");["sheet","set","login","review"].forEach(i=>$(i).classList.remove("open"))}
+let rvLater=false;
+function nextReview(){
+  const q=tx.filter(t=>t.auto).sort((a,b)=>a.ts-b.ts),R=$("review");
+  if(!q.length||rvLater){R.classList.remove("open");if(!document.querySelector(".sheet.open"))$("scrim").classList.remove("open");return}
+  if(document.querySelector(".sheet.open:not(#review)"))return;
+  const t=q[0];if(R.classList.contains("open")&&R.dataset.id===t.id){$("rvcount").textContent=q.length>1?"1 de "+q.length:"";return}
+  R.dataset.id=t.id;
+  $("rvamt").textContent=eur(t.amount);
+  $("rvwhere").textContent=(t.desc||"Apple Pay")+" · "+new Date(t.date+"T12:00").toLocaleDateString("pt-PT",{day:"numeric",month:"long"});
+  $("rvcount").textContent=q.length>1?"1 de "+q.length:"";
+  $("rvnote").value="";
+  $("rvchips").innerHTML=OUT.map(([n])=>`<button type="button" data-c="${esc(n)}" class="${n===t.cat&&n!=="Outros"?"on":""}">${esc(n)}</button>`).join("");
+  open(R);
+}
+$("rvchips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  const t=tx.find(x=>x.id===$("review").dataset.id);if(!t)return;
+  const note=$("rvnote").value.trim();
+  $("rvchips").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+  const o={...t,cat:b.dataset.c,auto:false,desc:(note?note+(t.desc?" · "+t.desc:""):t.desc||"").slice(0,80)};
+  $("review").classList.remove("open");
+  setTimeout(()=>putTx(o),280);
+});
+$("rvlater").addEventListener("click",close);
 function openTx(t,pre){
   editing=t||null;
   kind=t?t.kind:(pre?.kind||"out");cat=t?t.cat:(pre?.cat||(kind==="in"?IN:OUT)[0][0]);
@@ -363,7 +398,7 @@ function apayUI(){
   $("apout").innerHTML='<ol class="steps"><li>Atalhos → Automação → + → Transação.</li><li>Escolha os seus cartões e "Executar imediatamente".</li><li>Ação "Obter conteúdo do URL", método POST, com os dados abaixo.</li></ol><div class="cl">URL</div><div class="code" id="apurl"></div><div class="cl">Cabeçalho apikey</div><div class="code" id="apkey"></div><div class="cl">Corpo JSON</div><div class="code" id="apbody"></div><p class="note">O código é só seu: não o partilhe. Se o perder, gere um novo e o antigo deixa de funcionar.</p>';
   $("apurl").textContent=CFG.url.replace(/\/$/,"")+"/rest/v1/rpc/wallet_add_payment";
   $("apkey").textContent=CFG.anonKey;
-  $("apbody").textContent="p_token = "+apToken+"\np_amount = (variável Montante)\np_merchant = (variável Comerciante)";
+  $("apbody").textContent="p_token = "+apToken+"\np_amount = (variável Montante)\np_merchant = (variável Comerciante)\np_cat = (opcional: Escolher do menu)";
 }
 async function genToken(){
   const a=new Uint8Array(24);crypto.getRandomValues(a);
