@@ -1,6 +1,12 @@
 // Wallet para Windows: uma janela própria que abre sempre a versão mais recente da app.
 const { app, BrowserWindow, shell, session, nativeTheme } = require("electron");
 const path = require("path");
+const fs = require("fs");
+
+// Lembra se a janela estava em ecrã inteiro.
+const STATE = () => path.join(app.getPath("userData"), "window.json");
+const readState = () => { try { return JSON.parse(fs.readFileSync(STATE(), "utf8")); } catch { return { full: true }; } };
+const saveState = (s) => { try { fs.writeFileSync(STATE(), JSON.stringify(s)); } catch {} };
 
 const HOME = "https://noname221233.github.io/wallet/";
 const ALLOWED = (u) => {
@@ -32,7 +38,19 @@ function createWindow() {
     }
   });
   win.setMenuBarVisibility(false);
-  win.once("ready-to-show", () => win.show());
+  const st = readState();
+  win.once("ready-to-show", () => { if (st.full) win.setFullScreen(true); win.show(); });
+
+  // Maximizar = ecrã inteiro, sem a barra de fechar/minimizar.
+  // F11 alterna entre ecrã inteiro e janela; F5 recarrega.
+  win.on("maximize", () => { win.unmaximize(); win.setFullScreen(true); });
+  win.on("enter-full-screen", () => saveState({ full: true }));
+  win.on("leave-full-screen", () => saveState({ full: false }));
+  win.webContents.on("before-input-event", (e, input) => {
+    if (input.type !== "keyDown") return;
+    if (input.key === "F11") { e.preventDefault(); win.setFullScreen(!win.isFullScreen()); }
+    else if (input.key === "F5") { e.preventDefault(); win.webContents.reload(); }
+  });
 
   // Links para fora da Wallet abrem no navegador, nunca dentro da app.
   win.webContents.setWindowOpenHandler(({ url }) => {
