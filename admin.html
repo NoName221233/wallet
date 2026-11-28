@@ -67,7 +67,7 @@ td b{font-weight:500;display:block}td small{color:var(--ink2)}
     <p class="sub" id="gatemsg">Entre com a conta de administrador.</p>
     <form id="lform">
       <label><span>E-mail</span><input id="em" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
-      <label><span>Palavra-passe</span><input id="pw" type="password" autocomplete="current-password"></label>
+      <label><span>Palavra-passe</span><span style="position:relative;display:block"><input id="pw" type="password" autocomplete="current-password" style="padding-right:46px"><button type="button" id="pweye" aria-label="Mostrar palavra-passe" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;color:var(--ink2);padding:8px;border-radius:10px;line-height:0"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
       <button type="submit" id="go">Entrar</button><span class="msg" id="lmsg"></span>
     </form>
   </div>
@@ -176,6 +176,7 @@ $("lform").addEventListener("submit",async e=>{
   if(error){$("lmsg").textContent="E-mail ou palavra-passe errados.";return}
   enter();
 });
+$("pweye").addEventListener("click",()=>{const i=$("pw"),s=i.type==="password";i.type=s?"text":"password";$("pweye").style.color=s?"var(--blue)":"var(--ink2)";i.focus()});
 $("out").addEventListener("click",async()=>{await sb.auth.signOut();location.reload()});
 const TITLES={home:"Resumo",app:"Aplicação",users:"Utilizadores",icon:"Ícone e nome"};
 function show(p){if(!TITLES[p])p="home";document.querySelectorAll("[data-page]").forEach(el=>el.hidden=el.dataset.page!==p);
