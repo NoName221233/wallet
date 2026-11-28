@@ -210,6 +210,21 @@ body[data-tab=home] .pg-goals,body[data-tab=sum] .pg-goals,body[data-tab=goals] 
 .fab #add,.fab .mic{width:52px;height:52px}
 .fab #add svg{width:22px;height:22px}.fab .mic svg{width:20px;height:20px}
 .fab{gap:10px}
+/* metas */
+.gadd{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:16px;min-height:50px;margin-top:14px;background:light-dark(rgba(0,122,255,.1),rgba(10,132,255,.18));color:var(--blue);font:500 16px inherit;font-family:inherit;cursor:pointer;transition:transform .25s var(--spring)}
+.gadd:active{transform:scale(.97)}
+.gadd i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff}.gadd svg{width:16px;height:16px}
+.gcard .gt{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.gcard h3{margin:0;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gcard .gnum{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:10px 0 8px}
+.gcard .gnum b{font-size:26px;font-variant-numeric:tabular-nums;white-space:nowrap}.gcard .gnum b small{font-size:15px;color:var(--ink2);font-weight:300}
+.gcard .gnum span{font-size:15px;color:var(--blue);font-weight:500}
+.gcard .track{height:10px}.gcard .fill{transition:width .8s var(--spring)}
+.gcard .gsub{font-size:13px;color:var(--ink2);margin:8px 0 12px}
+.gcard .chips{margin:0}.gcard .chips button{min-height:34px}
+.gcard.done .gnum span{color:var(--green)}
+@media(max-width:699px){.fab .mic{display:none!important}}
+.tabs{flex-basis:280px;max-width:280px}.fab .tabs button span{white-space:nowrap}
 /* troca de separador suave */
 body[data-tab] .grid{animation:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -254,7 +269,8 @@ body[data-tab] .grid{animation:none}
     <section class="card span pg-home"><h2>Movimentos</h2>
       <div class="tools"><div class="seg seg3" id="flt"><i></i><button data-f="all">Tudo</button><button data-f="out">Saídas</button><button data-f="in">Entradas</button></div><input id="q" class="search" type="search" placeholder="Procurar" autocomplete="off" aria-label="Procurar movimentos"></div>
       <div id="list"></div></section>
-    <section class="card span pg-goals"><div class="h2row"><h2>Metas</h2><button class="tb b" id="addgoal">Nova</button></div><p class="note" style="margin:-6px 0 12px">O que quer comprar e quanto custa. A Wallet diz-lhe no início quando lá chega.</p><div id="goals"></div></section>
+    <section class="card span pg-goals"><h2>Metas</h2><p class="note" style="margin:-6px 0 0">Junte dinheiro para o que quer comprar. Diga o que é e quanto custa, e vá pondo dinheiro de lado.</p><button class="gadd" id="addgoal" type="button"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i>Nova meta</button></section>
+    <div class="grid span pg-goals" id="goals" style="align-content:start"></div>
     <div class="grid span pg-sum" style="align-content:start">
       <section class="card"><h2>Últimos 7 dias</h2><div class="week" id="week"></div></section>
       <section class="card"><h2>Onde gastei</h2><div class="bars" id="cats"></div></section>
@@ -326,6 +342,13 @@ body[data-tab] .grid{animation:none}
   <button class="del" id="mall" style="color:var(--blue)">Ver todos os movimentos</button>
 </div>
 
+<div class="sheet" id="aside" role="dialog" aria-modal="true" aria-labelledby="atitle">
+  <div class="grab"></div>
+  <div class="sh"><button class="tb" id="acancel">Cancelar</button><h3 id="atitle">Pôr de lado</h3><button class="tb b" id="asave">Guardar</button></div>
+  <div class="seg" id="aseg"><i></i><button type="button" data-k="put">Pôr de lado</button><button type="button" data-k="take">Tirar</button></div>
+  <div class="amt"><input id="aamt" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Valor"><span>€</span></div>
+  <p class="note" id="anote" style="text-align:center"></p>
+</div>
 <div class="sheet" id="goal" role="dialog" aria-modal="true" aria-labelledby="gtitle">
   <div class="grab"></div>
   <div class="sh"><button class="tb" id="gcancel">Cancelar</button><h3 id="gtitle">Nova meta</h3><button class="tb b" id="gsave">Guardar</button></div>
@@ -507,8 +530,14 @@ function extras(mt,tout,y,m,isNow,daysIn){
   $("week").innerHTML=W.map((w,i)=>`<div class="wd${i===6?" today":""}"><em>${w.v?short(w.v).replace(" €","€"):""}</em><i data-h="${Math.max(4,Math.round(w.v/mx*100))}"></i><span>${i===6?"Hoje":w.d.toLocaleDateString("pt-PT",{weekday:"short"}).replace(".","").slice(0,3)}</span></div>`).join("");
   requestAnimationFrame(()=>$("week").querySelectorAll("i").forEach(b=>b.style.height=`calc((100% - 44px) * ${b.dataset.h/100})`));
   /* metas */
-  const G=settings.goals||[];
-  $("goals").innerHTML=G.length?G.map(g=>{const p=g.target?Math.min(100,g.saved/g.target*100):0;return `<div class="goal" data-id="${esc(g.id)}" role="button" tabindex="0"><div class="t"><span>${esc(g.name)}</span><span>${short(g.saved)} de ${short(g.target)}</span></div><div class="track"><div class="fill" data-w="${Math.max(p,2)}" style="background:${p>=100?"var(--green)":"var(--blue)"}"></div></div><small>${p>=100?"Concluída":"Faltam "+eur(g.target-g.saved)+" · toque para juntar"}</small></div>`}).join(""):'<div class="empty">Toque em Nova. Ex.: PC 200 €, ténis, viagem.</div>';
+  const G=settings.goals||[],gnet=mt.reduce((s,t)=>s+(t.kind==="in"?t.amount:0),0)-tout;
+  $("goals").innerHTML=G.map(g=>{const p=g.target?Math.min(100,g.saved/g.target*100):0,done=p>=100,rem=Math.max(0,g.target-g.saved);
+    const eta=!done&&isNow&&gnet>0?(gnet>=rem?" · dá para este mês":` · ~${Math.ceil(rem/gnet)} ${Math.ceil(rem/gnet)===1?"mês":"meses"} ao ritmo atual`):"";
+    return `<section class="card gcard${done?" done":""}" data-id="${esc(g.id)}"><div class="gt"><h3>${esc(g.name)}</h3><button class="tb" data-edit type="button">Editar</button></div>
+    <div class="gnum"><b>${short(g.saved)} <small>de ${short(g.target)}</small></b><span>${done?"Concluída":Math.floor(p)+"%"}</span></div>
+    <div class="track"><div class="fill" data-w="${Math.max(p,2)}" style="background:${done?"var(--green)":"var(--blue)"}"></div></div>
+    <div class="gsub">${done?"Já tem o dinheiro todo. Bom trabalho.":"Faltam "+eur(rem)+eta}</div>
+    ${done?"":`<div class="chips">${[500,1000,2000,5000].map(v=>`<button type="button" data-add="${v}">+${v/100} €</button>`).join("")}<button type="button" data-other>Outro</button></div>`}</section>`}).join("");
   requestAnimationFrame(()=>$("goals").querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%"));
 }
 $("flt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;flt=b.dataset.f;$("flt").classList.toggle("f1",flt==="out");$("flt").classList.toggle("f2",flt==="in");render()});
@@ -524,7 +553,21 @@ function openGoal(g){
   open($("goal"));
 }
 $("addgoal").addEventListener("click",()=>openGoal());
-$("goals").addEventListener("click",e=>{const r=e.target.closest(".goal");if(r)openGoal((settings.goals||[]).find(g=>g.id===r.dataset.id))});
+$("goals").addEventListener("click",e=>{const c=e.target.closest(".gcard");if(!c)return;const g=(settings.goals||[]).find(x=>x.id===c.dataset.id);if(!g)return;
+  const b=e.target.closest("button");if(!b)return;
+  if(b.hasAttribute("data-edit"))openGoal(g);
+  else if(b.hasAttribute("data-other"))openAside(g);
+  else if(b.dataset.add){b.animate([{transform:"scale(1)"},{transform:"scale(.9)"},{transform:"scale(1)"}],{duration:220});moveGoal(g,+b.dataset.add)}});
+/* pôr dinheiro de lado */
+let asideGoal=null,asideKind="put";
+async function moveGoal(g,v){const G=(settings.goals||[]).map(x=>x.id===g.id?{...x,saved:Math.max(0,x.saved+v)}:x);settings={...settings,goals:G};
+  toast(v>=0?`${short(v)} de lado para ${g.name}`:`Tirou ${short(-v)} de ${g.name}`);await putSettings()}
+function openAside(g){asideGoal=g;asideKind="put";$("aseg").classList.remove("r");$("aamt").value="";$("atitle").textContent=g.name;
+  $("anote").textContent="Já tem "+eur(g.saved)+" de "+eur(g.target)+".";open($("aside"));setTimeout(()=>$("aamt").focus(),350)}
+$("aseg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;asideKind=b.dataset.k;$("aseg").classList.toggle("r",asideKind==="take")});
+$("acancel").addEventListener("click",close);
+$("asave").addEventListener("click",async()=>{const a=parseAmt($("aamt").value);if(!(a>0)){$("aamt").focus();return}
+  const g=asideGoal;close();await moveGoal(g,asideKind==="take"?-Math.min(a,g.saved):a)});
 $("gcancel").addEventListener("click",close);
 $("gquick").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const cur=parseAmt($("gsaved").value)||0;$("gsaved").value=((cur+Number(b.dataset.v))/100).toFixed(2).replace(".",",");b.animate([{transform:"scale(1)"},{transform:"scale(.9)"},{transform:"scale(1)"}],{duration:220})});
 $("gsave").addEventListener("click",async()=>{
@@ -553,7 +596,7 @@ function fitAmt(){const v=$("amount").value||$("amount").placeholder;$("amount")
 $("amount").addEventListener("input",fitAmt);
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),3200)}
 function open(s){if(s.classList.contains("page"))document.body.classList.add("paged");else $("scrim").classList.add("open");s.classList.add("open")}
-function close(){if($("review").classList.contains("open"))rvLater=true;$("scrim").classList.remove("open");document.body.classList.remove("paged");["sheet","set","login","review","goal","mpick"].forEach(i=>$(i).classList.remove("open"));$("mname").setAttribute("aria-expanded","false")}
+function close(){if($("review").classList.contains("open"))rvLater=true;$("scrim").classList.remove("open");document.body.classList.remove("paged");["sheet","set","login","review","goal","mpick","aside"].forEach(i=>$(i).classList.remove("open"));$("mname").setAttribute("aria-expanded","false")}
 let rvLater=false;
 function nextReview(){
   const q=tx.filter(t=>t.auto).sort((a,b)=>a.ts-b.ts),R=$("review");
