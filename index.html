@@ -129,6 +129,8 @@ body{font-weight:300}
 /* Sem zoom ao tocar nos campos (o iPhone faz zoom em letra < 16px) e sem zoom de duplo toque */
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 input,select,textarea{font-size:17px}
+/* O teclado do iPhone não tapa os cartões: o cartão sobe e o campo fica visível */
+@media(max-width:699px){.sheet{bottom:var(--kb,0px);max-height:calc(var(--vh,100vh) - 24px);transition:transform .5s var(--spring),bottom .25s ease-out,max-height .25s ease-out;overscroll-behavior:contain}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -583,7 +585,9 @@ else{
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
   addEventListener("online",sync);
 }
-if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(window.visualViewport){const vv=visualViewport,R=document.documentElement,kb=()=>{R.style.setProperty("--kb",Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop))+"px");R.style.setProperty("--vh",Math.round(vv.height)+"px")};vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb);kb()}
+document.addEventListener("focusin",e=>{const el=e.target;if(el&&el.closest&&el.closest(".sheet")&&/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)){setTimeout(()=>{el.scrollIntoView({block:"center",behavior:"smooth"});if(window.scrollY)window.scrollTo(0,0)},350)}});
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
 }
 </script>
 </body>
