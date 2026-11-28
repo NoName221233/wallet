@@ -1,7 +1,7 @@
 {
   "name": "wallet-desktop",
   "productName": "Wallet",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Wallet para Windows",
   "author": "Dinis",
   "license": "UNLICENSED",
@@ -36,7 +36,7 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
-      "createDesktopShortcut": true,
+      "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
       "shortcutName": "Wallet",
       "runAfterFinish": true,
