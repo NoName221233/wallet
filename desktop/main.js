@@ -2,6 +2,18 @@
 const { app, BrowserWindow, shell, session, nativeTheme } = require("electron");
 const path = require("path");
 const fs = require("fs");
+const { autoUpdater } = require("electron-updater");
+
+// Atualizações sozinhas: procura uma versão nova ao abrir e de 4 em 4 horas,
+// descarrega em silêncio e instala quando a app é fechada.
+function startUpdates() {
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on("error", () => {});
+  const check = () => autoUpdater.checkForUpdates().catch(() => {});
+  setTimeout(check, 10 * 1000);
+  setInterval(check, 4 * 60 * 60 * 1000);
+}
 
 // Lembra se a janela estava em ecrã inteiro.
 const STATE = () => path.join(app.getPath("userData"), "window.json");
@@ -76,6 +88,7 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(perm === "clipboard-sanitized-write"));
   app.setAppUserModelId("io.github.noname221233.wallet");
   createWindow();
+  if (app.isPackaged) startUpdates();
 });
 
 app.on("window-all-closed", () => app.quit());

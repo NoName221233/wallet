@@ -1,7 +1,7 @@
 {
   "name": "wallet-desktop",
   "productName": "Wallet",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Wallet para Windows",
   "author": "Dinis",
   "license": "UNLICENSED",
@@ -19,9 +19,19 @@
     "appId": "io.github.noname221233.wallet",
     "productName": "Wallet",
     "copyright": "Dinis",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "offline.html", "build/icon.png"],
-    "win": { "target": "nsis", "icon": "build/icon.png" },
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "offline.html",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
@@ -30,6 +40,15 @@
       "shortcutName": "Wallet",
       "runAfterFinish": true,
       "artifactName": "Wallet-Setup.exe"
-    }
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://github.com/NoName221233/wallet/releases/download/desktop-latest"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "6.3.9"
   }
 }
