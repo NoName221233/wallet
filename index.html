@@ -155,7 +155,8 @@ body{background:var(--bg) fixed}
 body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
  background:radial-gradient(40% 30% at 15% 10%,light-dark(rgba(0,122,255,.13),rgba(10,132,255,.18)),transparent 70%),
  radial-gradient(35% 28% at 90% 35%,light-dark(rgba(175,82,222,.10),rgba(191,90,242,.14)),transparent 70%),
- radial-gradient(40% 30% at 30% 95%,light-dark(rgba(52,199,89,.09),rgba(48,209,88,.10)),transparent 70%)}
+ radial-gradient(40% 30% at 30% 95%,light-dark(rgba(52,199,89,.09),rgba(48,209,88,.10)),transparent 70%);
+ -webkit-mask-image:linear-gradient(transparent calc(20vh + env(safe-area-inset-top)),#000 calc(20vh + env(safe-area-inset-top) + 180px));mask-image:linear-gradient(transparent calc(20vh + env(safe-area-inset-top)),#000 calc(20vh + env(safe-area-inset-top) + 180px))}
 .glass,.ib,.fab #add,.fab .mic,.sheet,.toast{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 .glass{background:var(--glass);box-shadow:var(--gsh),inset 0 1px 0 var(--glassline),inset 0 0 0 .5px var(--glassedge)}
 .card{border-radius:26px;background:light-dark(rgba(255,255,255,.86),rgba(28,28,30,.86));box-shadow:0 1px 2px light-dark(rgba(0,0,0,.04),transparent),0 12px 32px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.3)),inset 0 0 0 .5px light-dark(rgba(0,0,0,.04),rgba(255,255,255,.06));
@@ -169,15 +170,15 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none
 /* dock flutuante */
 .fab{left:0;right:0;transform:none;justify-content:center;align-items:center;gap:12px;padding:0 16px;pointer-events:none}
 .fab>*{pointer-events:auto}
-.tabs{width:min(260px,calc(100vw - 120px));margin:0;height:62px;border-radius:31px;padding:5px;display:grid;grid-template-columns:1fr 1fr}
+.tabs{flex:0 1 260px;width:auto;max-width:260px;margin:0;height:62px;flex-shrink:1;border-radius:31px;padding:5px;display:grid;grid-template-columns:1fr 1fr}
 .tabs i{top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:26px;background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.14));box-shadow:none;transition:transform .45s var(--spring)}
 .tabs.r i{transform:translateX(100%)}
 .fab .tabs button{height:auto;min-height:0;padding:0;border-radius:26px;background:none;box-shadow:none;color:var(--ink2);font:500 11px/1 inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:color .3s,transform .25s var(--spring)}
 .fab .tabs button svg{width:22px;height:22px}
 .fab .tabs button[aria-selected=true]{color:var(--blue)}
-.fab #add{width:62px;height:62px;padding:0;justify-content:center;border-radius:50%;background:light-dark(rgba(0,122,255,.88),rgba(10,132,255,.85));box-shadow:0 10px 30px rgba(0,122,255,.35),inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 .5px rgba(255,255,255,.2)}
+.fab #add{flex:none;aspect-ratio:1;width:62px;height:62px;padding:0;justify-content:center;border-radius:50%;background:light-dark(rgba(0,122,255,.88),rgba(10,132,255,.85));box-shadow:0 10px 30px rgba(0,122,255,.35),inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 .5px rgba(255,255,255,.2)}
 .fab #add svg{width:26px;height:26px}
-.fab .mic{width:62px;height:62px;border-radius:50%;background:var(--glass);box-shadow:var(--gsh),inset 0 1px 0 var(--glassline),inset 0 0 0 .5px var(--glassedge)}
+.fab .mic{flex:none;aspect-ratio:1;width:62px;height:62px;padding:0;border-radius:50%;background:var(--glass);box-shadow:var(--gsh),inset 0 1px 0 var(--glassline),inset 0 0 0 .5px var(--glassedge)}
 .fab .mic.on{background:var(--red)}
 .fab button:active,.fab .tabs:active{transform:scale(.94)}
 /* folhas de vidro */
@@ -185,6 +186,9 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none
 @media(min-width:700px){.sheet{border-radius:32px}}
 .scrim{background:rgba(0,0,0,.22)}
 .toast{background:var(--glass);color:var(--ink);box-shadow:var(--gsh),inset 0 1px 0 var(--glassline)}
+#lform .f label{flex-direction:column;align-items:stretch;gap:0;padding:10px 14px 4px}
+#lform .f label span{width:auto;font-size:13px}
+#lform .f input{min-height:34px;text-overflow:clip}
 /* troca de separador suave */
 body[data-tab] .grid{animation:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -573,6 +577,9 @@ $("mgrid").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 $("mall").addEventListener("click",()=>{allTime=true;drawPicker();render();setTimeout(close,200)});
 $("mpdone").addEventListener("click",close);
 
+/* e-mail sempre inteiro: reduz a letra se for muito comprido */
+{const e=$("lemail"),fit=()=>{e.style.fontSize="";let s=16;while(e.scrollWidth>e.clientWidth&&s>12){s-=.5;e.style.fontSize=s+"px"}};
+ e.addEventListener("input",fit);e.addEventListener("focus",fit)}
 /* ---------- separadores ---------- */
 function setTab(t){document.body.dataset.tab=t;$("tabs").classList.toggle("r",t==="sum");
   $("tabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
