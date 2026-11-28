@@ -144,7 +144,51 @@ input,select,textarea{font-size:17px}
 /* O teclado do iPhone não tapa os cartões: o cartão sobe e o campo fica visível */
 @media(max-width:699px){.sheet{bottom:var(--kb,0px);max-height:calc(var(--vh,100vh) - 24px);transition:transform .5s var(--spring),bottom .25s ease-out,max-height .25s ease-out;overscroll-behavior:contain}}
 .tabs{max-width:320px;margin:0 0 14px}body[data-tab=home] .pg-sum,body[data-tab=sum] .pg-home{display:none}
+
+/* ---------- Liquid Glass ----------
+   Conteúdo em cartões limpos; o vidro fica só na camada de navegação (dock, botões, folhas),
+   como no iOS 26. Animações só com transform/opacity para correr a 60 fps. */
+:root{--glass:light-dark(rgba(255,255,255,.72),rgba(40,40,44,.66));--glassline:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.14));
+--glassedge:light-dark(rgba(0,0,0,.06),rgba(0,0,0,.4));--blur:saturate(180%) blur(28px);
+--gsh:0 10px 34px light-dark(rgba(0,0,0,.12),rgba(0,0,0,.5)),0 1px 2px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.3))}
+body{background:var(--bg) fixed}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+ background:radial-gradient(40% 30% at 15% 10%,light-dark(rgba(0,122,255,.13),rgba(10,132,255,.18)),transparent 70%),
+ radial-gradient(35% 28% at 90% 35%,light-dark(rgba(175,82,222,.10),rgba(191,90,242,.14)),transparent 70%),
+ radial-gradient(40% 30% at 30% 95%,light-dark(rgba(52,199,89,.09),rgba(48,209,88,.10)),transparent 70%)}
+.glass,.ib,.fab #add,.fab .mic,.sheet,.toast{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.glass{background:var(--glass);box-shadow:var(--gsh),inset 0 1px 0 var(--glassline),inset 0 0 0 .5px var(--glassedge)}
+.card{border-radius:26px;background:light-dark(rgba(255,255,255,.86),rgba(28,28,30,.86));box-shadow:0 1px 2px light-dark(rgba(0,0,0,.04),transparent),0 12px 32px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.3)),inset 0 0 0 .5px light-dark(rgba(0,0,0,.04),rgba(255,255,255,.06));
+ transition:transform .35s var(--spring)}
+.grid>.card,.grid>.grid>.card{animation:rise .6s var(--spring) both}
+.grid>:nth-child(2){animation-delay:.04s}.grid>:nth-child(3){animation-delay:.08s}.grid>.grid>:nth-child(2){animation-delay:.12s}.grid>.grid>:nth-child(3){animation-delay:.16s}.grid>.grid>:nth-child(4){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.985)}}
+.ib{background:var(--glass);box-shadow:var(--gsh),inset 0 1px 0 var(--glassline),inset 0 0 0 .5px var(--glassedge)}
+.ib:active,.row:active,.tile:active,.pill:active{transform:scale(.96)}
+.pill,.tile,.verdict{border-radius:18px}
+/* dock flutuante */
+.fab{left:0;right:0;transform:none;justify-content:center;align-items:center;gap:12px;padding:0 16px;pointer-events:none}
+.fab>*{pointer-events:auto}
+.tabs{width:min(260px,calc(100vw - 120px));margin:0;height:62px;border-radius:31px;padding:5px;display:grid;grid-template-columns:1fr 1fr}
+.tabs i{top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:26px;background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.14));box-shadow:none;transition:transform .45s var(--spring)}
+.tabs.r i{transform:translateX(100%)}
+.fab .tabs button{height:auto;min-height:0;padding:0;border-radius:26px;background:none;box-shadow:none;color:var(--ink2);font:500 11px/1 inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:color .3s,transform .25s var(--spring)}
+.fab .tabs button svg{width:22px;height:22px}
+.fab .tabs button[aria-selected=true]{color:var(--blue)}
+.fab #add{width:62px;height:62px;padding:0;justify-content:center;border-radius:50%;background:light-dark(rgba(0,122,255,.88),rgba(10,132,255,.85));box-shadow:0 10px 30px rgba(0,122,255,.35),inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 .5px rgba(255,255,255,.2)}
+.fab #add svg{width:26px;height:26px}
+.fab .mic{width:62px;height:62px;border-radius:50%;background:var(--glass);box-shadow:var(--gsh),inset 0 1px 0 var(--glassline),inset 0 0 0 .5px var(--glassedge)}
+.fab .mic.on{background:var(--red)}
+.fab button:active,.fab .tabs:active{transform:scale(.94)}
+/* folhas de vidro */
+.sheet{background:light-dark(rgba(255,255,255,.82),rgba(30,30,32,.78));border-radius:32px 32px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.15),inset 0 1px 0 var(--glassline)}
+@media(min-width:700px){.sheet{border-radius:32px}}
+.scrim{background:rgba(0,0,0,.22)}
+.toast{background:var(--glass);color:var(--ink);box-shadow:var(--gsh),inset 0 1px 0 var(--glassline)}
+/* troca de separador suave */
+body[data-tab] .grid{animation:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.ib,.fab .mic,.toast{background:var(--card)}.sheet{background:var(--card)}}
 </style>
 </head>
 <body>
@@ -159,8 +203,6 @@ input,select,textarea{font-size:17px}
       <button class="ib" id="gear" aria-label="Definições"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M19.34 10.05 L22.05 10.27 L22.05 13.73 L19.34 13.95 L18.57 15.81 L20.33 17.89 L17.89 20.33 L15.81 18.57 L13.95 19.34 L13.73 22.05 L10.27 22.05 L10.05 19.34 L8.19 18.57 L6.11 20.33 L3.67 17.89 L5.43 15.81 L4.66 13.95 L1.95 13.73 L1.95 10.27 L4.66 10.05 L5.43 8.19 L3.67 6.11 L6.11 3.67 L8.19 5.43 L10.05 4.66 L10.27 1.95 L13.73 1.95 L13.95 4.66 L15.81 5.43 L17.89 3.67 L20.33 6.11 L18.57 8.19Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
     </div>
   </header>
-
-  <div class="seg tabs" id="tabs" role="tablist"><i></i><button type="button" role="tab" data-t="home">Início</button><button type="button" role="tab" data-t="sum">Resumo</button></div>
 
   <div class="grid">
     <section class="card span pg-home">
@@ -197,8 +239,9 @@ input,select,textarea{font-size:17px}
 </div>
 
 <div class="fab">
+  <div class="seg tabs glass" id="tabs" role="tablist"><i></i><button type="button" role="tab" data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button><button type="button" role="tab" data-t="sum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Resumo</span></button></div>
   <button class="mic" id="mic" hidden aria-label="Adicionar por voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
-  <button id="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button>
+  <button id="add" aria-label="Adicionar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 
 <div class="scrim" id="scrim"></div>
