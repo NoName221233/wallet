@@ -143,6 +143,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 input,select,textarea{font-size:17px}
 /* O teclado do iPhone não tapa os cartões: o cartão sobe e o campo fica visível */
 @media(max-width:699px){.sheet{bottom:var(--kb,0px);max-height:calc(var(--vh,100vh) - 24px);transition:transform .5s var(--spring),bottom .25s ease-out,max-height .25s ease-out;overscroll-behavior:contain}}
+.tabs{max-width:320px;margin:0 0 14px}body[data-tab=home] .pg-sum,body[data-tab=sum] .pg-home{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -159,8 +160,10 @@ input,select,textarea{font-size:17px}
     </div>
   </header>
 
+  <div class="seg tabs" id="tabs" role="tablist"><i></i><button type="button" role="tab" data-t="home">Início</button><button type="button" role="tab" data-t="sum">Resumo</button></div>
+
   <div class="grid">
-    <section class="card span">
+    <section class="card span pg-home">
       <div class="hero">
         <div>
           <div class="lbl" id="ballbl">Saldo do mês</div>
@@ -179,12 +182,12 @@ input,select,textarea{font-size:17px}
       <div class="verdict" id="verdict">Defina um limite mensal em Definições.</div>
     </section>
 
-    <section class="card span stats" id="stats"></section>
+    <section class="card span stats pg-sum" id="stats"></section>
 
-    <section class="card"><h2>Movimentos</h2>
+    <section class="card span pg-home"><h2>Movimentos</h2>
       <div class="tools"><div class="seg seg3" id="flt"><i></i><button data-f="all">Tudo</button><button data-f="out">Saídas</button><button data-f="in">Entradas</button></div><input id="q" class="search" type="search" placeholder="Procurar" autocomplete="off" aria-label="Procurar movimentos"></div>
       <div id="list"></div></section>
-    <div class="grid" style="align-content:start">
+    <div class="grid span pg-sum" style="align-content:start">
       <section class="card"><h2>Últimos 7 dias</h2><div class="week" id="week"></div></section>
       <section class="card"><div class="h2row"><h2>Metas</h2><button class="tb b" id="addgoal">Nova</button></div><div id="goals"></div></section>
       <section class="card"><h2>Onde gastei</h2><div class="bars" id="cats"></div></section>
@@ -527,6 +530,13 @@ $("mgrid").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 $("mall").addEventListener("click",()=>{allTime=true;drawPicker();render();setTimeout(close,200)});
 $("mpdone").addEventListener("click",close);
 
+/* ---------- separadores ---------- */
+function setTab(t){document.body.dataset.tab=t;$("tabs").classList.toggle("r",t==="sum");
+  $("tabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+  try{localStorage.setItem("wallet-tab",t)}catch(e){}}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){setTab(b.dataset.t);scrollTo({top:0,behavior:"smooth"})}});
+{let t="home";try{t=localStorage.getItem("wallet-tab")==="sum"?"sum":"home"}catch(e){}setTab(t)}
+
 /* ---------- definições ---------- */
 function acctUI(){
   $("acct").textContent=!sb?"Nuvem por configurar":me?me.email:"Sem sessão";
@@ -543,7 +553,15 @@ function apayUI(){
   $("apgen").textContent=apToken?"Gerar novo":"Gerar código";
   $("apgen").addEventListener("click",genToken);
   if(!apToken)return;
-  $("apout").innerHTML='<ol class="steps"><li>Atalhos → Automação → + → Transação.</li><li>Escolha os seus cartões e "Executar imediatamente".</li><li>Ação "Obter conteúdo do URL", método POST, com os dados abaixo.</li></ol><div class="cl">URL</div><div class="code" id="apurl"></div><div class="cl">API key</div><div class="code" id="apkey"></div><div class="cl">Corpo JSON</div><div class="code" id="apbody"></div><p class="note">O código é só seu: não o partilhe. Se o perder, gere um novo e o antigo deixa de funcionar.</p>';
+  const link=CFG.shortcutLink||"";
+  const manual='<ol class="steps"><li>Atalhos → Automação → + → Transação.</li><li>Escolha os seus cartões e "Executar imediatamente".</li><li>Ação "Obter conteúdo do URL", método POST, com os dados abaixo.</li></ol><div class="cl">URL</div><div class="code" id="apurl"></div><div class="cl">API key</div><div class="code" id="apkey"></div><div class="cl">Corpo JSON</div><div class="code" id="apbody"></div>';
+  const easy='<button class="del primary" id="aplink" type="button">Ligar Apple Pay</button><p class="note" id="apmsg">Copia o seu código e abre o atalho. Toque em "Adicionar atalho" e cole o código.</p><div class="cl" style="margin-top:14px">Depois, só uma vez</div><ol class="steps"><li>Atalhos → Automação → + → Transação.</li><li>Escolha os seus cartões e "Executar imediatamente".</li><li>Ação "Executar atalho" → Wallet.</li></ol><details style="margin-top:10px"><summary class="note">Configurar à mão</summary>'+manual+'</details>';
+  $("apout").innerHTML=(link?easy:manual)+'<p class="note">O código é só seu: não o partilhe. Se o perder, gere um novo e o antigo deixa de funcionar.</p>';
+  if(link)$("aplink").addEventListener("click",async()=>{
+    try{await navigator.clipboard.writeText(apToken);$("apmsg").textContent="Código copiado. A abrir Atalhos…"}
+    catch(e){$("apmsg").textContent="Copie o código à mão em “Configurar à mão”."}
+    setTimeout(()=>{location.href=link},400);
+  });
   $("apurl").textContent=CFG.url.replace(/\/$/,"")+"/rest/v1/rpc/wallet_add_payment";
   $("apkey").textContent=CFG.anonKey;
   $("apbody").textContent="p_token = "+apToken+"\np_amount = (variável Montante)\np_merchant = (variável Comerciante)\np_cat = (opcional: Escolher do menu)";
