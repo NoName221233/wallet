@@ -189,6 +189,15 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none
 #lform .f label{flex-direction:column;align-items:stretch;gap:0;padding:10px 14px 4px}
 #lform .f label span{width:auto;font-size:13px}
 #lform .f input{min-height:34px;text-overflow:clip}
+body[data-tab=home] .pg-goals,body[data-tab=sum] .pg-goals,body[data-tab=goals] .pg-home,body[data-tab=goals] .pg-sum{display:none}
+.tabs{grid-template-columns:1fr 1fr 1fr;flex-basis:300px;max-width:300px}
+.tabs i{width:calc((100% - 10px)/3);transform:translateX(calc(var(--ti,0) * 100%))}.tabs.r i{transform:translateX(calc(var(--ti,0) * 100%))}
+.goal small{display:block;font-size:13px;color:var(--ink2);margin-top:6px}
+/* cartão de avisos */
+.verdict{background:light-dark(rgba(0,122,255,.09),rgba(10,132,255,.17));color:var(--ink);display:flex;gap:12px;align-items:flex-start;line-height:1.35}
+.verdict svg{flex:none;width:22px;height:22px;color:var(--blue);margin-top:1px}
+.verdict b{display:block;color:var(--blue);font-size:13px;margin-bottom:2px}
+.verdict small{display:block;color:var(--ink2);font-size:14px;margin-top:4px}
 /* troca de separador suave */
 body[data-tab] .grid{animation:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -233,9 +242,9 @@ body[data-tab] .grid{animation:none}
     <section class="card span pg-home"><h2>Movimentos</h2>
       <div class="tools"><div class="seg seg3" id="flt"><i></i><button data-f="all">Tudo</button><button data-f="out">Saídas</button><button data-f="in">Entradas</button></div><input id="q" class="search" type="search" placeholder="Procurar" autocomplete="off" aria-label="Procurar movimentos"></div>
       <div id="list"></div></section>
+    <section class="card span pg-goals"><div class="h2row"><h2>Metas</h2><button class="tb b" id="addgoal">Nova</button></div><p class="note" style="margin:-6px 0 12px">O que quer comprar e quanto custa. A Wallet diz-lhe no início quando lá chega.</p><div id="goals"></div></section>
     <div class="grid span pg-sum" style="align-content:start">
       <section class="card"><h2>Últimos 7 dias</h2><div class="week" id="week"></div></section>
-      <section class="card"><div class="h2row"><h2>Metas</h2><button class="tb b" id="addgoal">Nova</button></div><div id="goals"></div></section>
       <section class="card"><h2>Onde gastei</h2><div class="bars" id="cats"></div></section>
       <section class="card"><h2>De onde veio</h2><div class="bars" id="srcs"></div></section>
     </div>
@@ -243,7 +252,7 @@ body[data-tab] .grid{animation:none}
 </div>
 
 <div class="fab">
-  <div class="seg tabs glass" id="tabs" role="tablist"><i></i><button type="button" role="tab" data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button><button type="button" role="tab" data-t="sum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Resumo</span></button></div>
+  <div class="seg tabs glass" id="tabs" role="tablist"><i></i><button type="button" role="tab" data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button><button type="button" role="tab" data-t="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><span>Metas</span></button><button type="button" role="tab" data-t="sum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Resumo</span></button></div>
   <button class="mic" id="mic" hidden aria-label="Adicionar por voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
   <button id="add" aria-label="Adicionar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
@@ -395,6 +404,40 @@ function bars(el,rows,total,kindOf){
   requestAnimationFrame(()=>el.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%"));
 }
 function hello(){const n=String((me&&me.user_metadata&&me.user_metadata.name)||"").trim();$("hello").textContent=n?"Olá, "+n.split(/\s+/)[0]:"Olá"}
+/* ---------- cartão de avisos: uma mensagem clara conforme os gastos e as metas ---------- */
+const NI={warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/></svg>',
+ tip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>',
+ good:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
+ info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>'};
+const NT={warn:"Atenção",tip:"Dica",good:"Boa",info:"Info"};
+function notice(s){
+  const {tin,tout,B,left,isNow,daysIn,daysLeft,bc,mt,now}=s,net=tin-tout;
+  const G=(settings.goals||[]),g=G.find(x=>x.saved<x.target),done=G.length&&!g;
+  const rem=g?g.target-g.saved:0,gn=g?"«"+esc(g.name)+"»":"";
+  const goalLine=()=>{if(!g)return"";
+    if(net>0&&net>=rem)return`O saldo deste mês já cobre o que falta para ${gn} (${eur(rem)}).`;
+    if(net>0){const n=Math.ceil(rem/net);return`Ao ritmo deste mês, chega a ${gn} em cerca de ${n} ${n===1?"mês":"meses"}.`}
+    return`Faltam ${eur(rem)} para ${gn}.`};
+  let k,msg,sub="";
+  if(allTime){k="info";msg="Todos os movimentos, desde o início."}
+  else if(!isNow){k="info";msg=B?(left>=0?`Sobraram ${eur(left)} do limite neste mês.`:`Neste mês passou o limite em ${eur(-left)}.`):`Neste mês entrou ${eur(tin)} e saiu ${eur(tout)}.`}
+  else{
+    const day=now.getDate(),proj=day>0?Math.round(tout/day*daysIn):tout;
+    const top=Object.entries(bc).sort((a,b)=>b[1]-a[1])[0],share=top&&tout?Math.round(top[1]/tout*100):0;
+    if(B&&left<=0){k="warn";msg=`Passou o limite do mês em ${eur(-left)}.`;sub=g?`Cada euro que não gastar aproxima-o de ${gn}.`:"Melhor esperar pelo próximo mês."}
+    else if(B&&day>=5&&tout>0&&proj>B){k="warn";msg=`A este ritmo vai gastar cerca de ${eur(proj)} este mês, acima do limite de ${eur(B)}.`;sub=`Tente ficar abaixo de ${eur(Math.floor(left/daysLeft))} por dia.`}
+    else if(tin>0&&tout>tin){k="warn";msg=`Este mês saiu mais do que entrou: ${eur(tout-tin)} a mais.`;sub=g?`Assim, ${gn} fica parada.`:""}
+    else if(top&&share>=50&&tout>=2000&&mt.length>=3){k="tip";msg=`${esc(top[0])} já é ${share}% dos seus gastos este mês.`;sub=g?`Gastar menos aqui ajuda a chegar a ${gn}.`:""}
+    else if(done){k="good";msg="Todas as metas concluídas. Crie uma nova em Metas."}
+    else if(g&&net>0&&net>=rem){k="good";msg=goalLine();sub="Pode juntar o que falta na meta."}
+    else if(g&&!mt.length){k="good";msg=`Ainda sem gastos este mês. Bom começo para ${gn}.`;sub=`Faltam ${eur(rem)}.`}
+    else if(g){k=net>0?"good":"info";msg=goalLine();sub=B&&left>0?`Pode gastar cerca de ${eur(Math.floor(left/daysLeft))} por dia até ao fim do mês.`:""}
+    else if(B){k="good";msg=`Pode gastar cerca de ${eur(Math.floor(left/daysLeft))} por dia até ao fim do mês.`;sub="Crie uma meta em Metas para saber quando lá chega."}
+    else if(!mt.length){k="info";msg="Ainda sem movimentos este mês.";sub="Defina um limite em Definições ou crie uma meta em Metas."}
+    else{k="info";msg="Defina um limite mensal em Definições.";sub="Ou crie uma meta em Metas para saber quando lá chega."}
+  }
+  return NI[k]+`<div><b>${NT[k]}</b>${msg}${sub?`<small>${sub}</small>`:""}</div>`;
+}
 function render(){
   hello();
   const y=view.getFullYear(),m=view.getMonth(),key=y+"-"+pad(m+1);
@@ -413,13 +456,7 @@ function render(){
   rf.style.strokeDashoffset=314.16*(1-frac);
   rf.style.stroke=!B?"var(--card2)":frac>.4?"var(--green)":frac>.15?"#ff9f0a":"var(--red)";
   $("rleft").textContent=B?eur(Math.max(0,left)).replace(",00",""):"—";
-  let v;
-  if(allTime)v="Todos os movimentos, desde o início.";
-  else if(!B)v="Defina um limite mensal em Definições.";
-  else if(left<=0)v=`Passou o limite em ${eur(-left)}. Melhor esperar pelo próximo mês.`;
-  else if(isNow)v=`Pode gastar cerca de ${eur(Math.floor(left/daysLeft))} por dia até ao fim do mês.`;
-  else v=`Sobraram ${eur(left)} do limite neste mês.`;
-  $("verdict").textContent=v;
+  $("verdict").innerHTML=notice({tin,tout,B,left,isNow,daysIn,daysLeft,bc,mt,now});
 
   const L=$("list");
   const lt=mt.filter(t=>(flt==="all"||t.kind===flt)&&(!query||(String(t.desc||"")+" "+t.cat+" "+t.method).toLowerCase().includes(query)));
@@ -459,7 +496,7 @@ function extras(mt,tout,y,m,isNow,daysIn){
   requestAnimationFrame(()=>$("week").querySelectorAll("i").forEach(b=>b.style.height=`calc((100% - 44px) * ${b.dataset.h/100})`));
   /* metas */
   const G=settings.goals||[];
-  $("goals").innerHTML=G.length?G.map(g=>{const p=g.target?Math.min(100,g.saved/g.target*100):0;return `<div class="goal" data-id="${esc(g.id)}" role="button" tabindex="0"><div class="t"><span>${esc(g.name)}</span><span>${short(g.saved)} de ${short(g.target)}</span></div><div class="track"><div class="fill" data-w="${Math.max(p,2)}" style="background:${p>=100?"var(--green)":"var(--blue)"}"></div></div></div>`}).join(""):'<div class="empty">Ex.: ténis novos, viagem, telemóvel.</div>';
+  $("goals").innerHTML=G.length?G.map(g=>{const p=g.target?Math.min(100,g.saved/g.target*100):0;return `<div class="goal" data-id="${esc(g.id)}" role="button" tabindex="0"><div class="t"><span>${esc(g.name)}</span><span>${short(g.saved)} de ${short(g.target)}</span></div><div class="track"><div class="fill" data-w="${Math.max(p,2)}" style="background:${p>=100?"var(--green)":"var(--blue)"}"></div></div><small>${p>=100?"Concluída":"Faltam "+eur(g.target-g.saved)+" · toque para juntar"}</small></div>`}).join(""):'<div class="empty">Toque em Nova. Ex.: PC 200 €, ténis, viagem.</div>';
   requestAnimationFrame(()=>$("goals").querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%"));
 }
 $("flt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;flt=b.dataset.f;$("flt").classList.toggle("f1",flt==="out");$("flt").classList.toggle("f2",flt==="in");render()});
@@ -581,11 +618,12 @@ $("mpdone").addEventListener("click",close);
 {const e=$("lemail"),fit=()=>{e.style.fontSize="";let s=16;while(e.scrollWidth>e.clientWidth&&s>12){s-=.5;e.style.fontSize=s+"px"}};
  e.addEventListener("input",fit);e.addEventListener("focus",fit)}
 /* ---------- separadores ---------- */
-function setTab(t){document.body.dataset.tab=t;$("tabs").classList.toggle("r",t==="sum");
+const TABS=["home","goals","sum"];
+function setTab(t){if(!TABS.includes(t))t="home";document.body.dataset.tab=t;$("tabs").style.setProperty("--ti",TABS.indexOf(t));
   $("tabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
   try{localStorage.setItem("wallet-tab",t)}catch(e){}}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){setTab(b.dataset.t);scrollTo({top:0,behavior:"smooth"})}});
-{let t="home";try{t=localStorage.getItem("wallet-tab")==="sum"?"sum":"home"}catch(e){}setTab(t)}
+{let t="home";try{t=localStorage.getItem("wallet-tab")||"home"}catch(e){}setTab(t)}
 
 /* ---------- definições ---------- */
 function acctUI(){
