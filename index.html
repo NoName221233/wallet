@@ -15,6 +15,9 @@
 <title>Wallet</title>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500&display=swap">
 <style>
 /* VOICE: calma, precisa, como uma app de sistema da Apple
    IDEA: a app Carteira/Saúde do iPhone — cartões arredondados sobre fundo cinza
@@ -101,6 +104,11 @@ h1{font:700 34px/1.1 -apple-system,"SF Pro Display",system-ui,sans-serif;margin:
 .rvamt{text-align:center;font:700 52px/1 -apple-system,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:6px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
+/* Poppins em toda a app: Light (300) para texto, Medium (500) para títulos, valores e botões */
+body,button,input,select,textarea,h1,h2,h3,.big,.rvamt,.amt input{font-family:"Poppins",-apple-system,system-ui,"Segoe UI",sans-serif}
+body{font-weight:300}
+.lbl,.sub,.note,.row .m small,.bar .t,.verdict,.chips button,.f label span,.f input,.f select,.tb,.empty{font-weight:300}
+.card h2,.sh h3,h1,h2,h3,b,strong,.big,.rvamt,.amt input,.amt span,.tb.b,.del,.fab button,.row .a,.row .m div,.ic,.badge,.eyebrow,.day,.cl,.pill b,.ring b,.seg button,.chips button.on{font-weight:500}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
