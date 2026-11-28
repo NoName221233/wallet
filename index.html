@@ -273,6 +273,13 @@ body[data-tab] .grid{animation:none}
 html.desk body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(titlebar-area-height,36px);-webkit-app-region:drag;app-region:drag;z-index:4;pointer-events:none}
 html.desk .wrap header{padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 8px)}
 html.desk .fab .brand{-webkit-app-region:drag;app-region:drag}
+/* aviso de atualização (app do PC) */
+.updbar{position:fixed;right:20px;top:calc(env(titlebar-area-height,0px) + 16px);z-index:20;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:20px;max-width:min(420px,calc(100vw - 40px));
+ background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--gsh),inset 0 1px 0 var(--glassline),inset 0 0 0 .5px var(--glassedge);animation:rise .5s var(--spring) both}
+.updbar svg{flex:none;width:22px;height:22px;color:var(--blue)}
+.updbar b{display:block;font-weight:500;font-size:15px}.updbar small{display:block;color:var(--ink2);font-size:13px}
+.updbar button{flex:none;border:0;border-radius:12px;padding:10px 16px;background:var(--blue);color:#fff;font:500 15px Poppins,system-ui,sans-serif;cursor:pointer}
+.updbar button:disabled{opacity:.6}
 /* folhas fechadas: invisíveis e sem apanhar cliques (corrige o "fantasma" no PC) */
 .sheet:not(.open){visibility:hidden;pointer-events:none;transition:transform .45s var(--spring),opacity .3s,visibility 0s .45s}
 .sheet.open{visibility:visible}
@@ -385,6 +392,7 @@ html.desk .fab .brand{-webkit-app-region:drag;app-region:drag}
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="updbar" id="updbar" role="alert" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><div><b>Versão nova pronta</b><small id="updver">Demora só uns segundos.</small></div><button type="button" id="updgo">Atualizar</button></div>
 
 <div class="page" id="set" role="dialog" aria-modal="true" aria-labelledby="settitle">
   <div class="sh pageh"><button class="tb back" id="scancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Voltar</button><button class="tb b" id="ssave">Guardar</button></div>
@@ -803,6 +811,12 @@ $("acout").addEventListener("click",()=>{close();if(me)$("acctbtn").click()});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-eye]");if(!b)return;e.preventDefault();
   const i=b.parentElement.querySelector("input"),show=i.type==="password";i.type=show?"text":"password";b.classList.toggle("on",show);
   b.setAttribute("aria-label",show?"Esconder palavra-passe":"Mostrar palavra-passe");i.focus()});
+/* ---------- versão nova da app do PC ---------- */
+if(window.walletDesktop&&window.walletDesktop.onUpdate){
+  window.walletDesktop.onUpdate(info=>{$("updver").textContent=info&&info.version?"Versão "+info.version+". Demora só uns segundos.":"Demora só uns segundos.";$("updbar").hidden=false});
+  $("updgo").addEventListener("click",()=>{$("updgo").disabled=true;$("updgo").textContent="A atualizar…";window.walletDesktop.installUpdate()});
+  try{window.walletDesktop.ready()}catch(e){}
+}
 /* ---------- separadores ---------- */
 const TABS=["home","goals","sum"];
 function setTab(t){if(!TABS.includes(t))t="home";document.body.dataset.tab=t;$("tabs").style.setProperty("--ti",TABS.indexOf(t));

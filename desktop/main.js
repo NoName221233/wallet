@@ -1,19 +1,35 @@
 // Wallet para Windows: uma janela própria que abre sempre a versão mais recente da app.
-const { app, BrowserWindow, shell, session, nativeTheme, ipcMain } = require("electron");
+const { app, BrowserWindow, shell, session, nativeTheme, ipcMain, Notification } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const { autoUpdater } = require("electron-updater");
 
-// Atualizações sozinhas: procura uma versão nova ao abrir e de 4 em 4 horas,
-// descarrega em silêncio e instala quando a app é fechada.
+// Atualizações: procura uma versão nova ao abrir e de 4 em 4 horas e descarrega-a em silêncio.
+// Quando está pronta, aparece uma notificação do Windows e um botão "Atualizar" na app;
+// só instala quando a pessoa carrega no botão (ou quando fecha a app).
+let pending = null;
+function tellPage() { if (pending && win && !win.isDestroyed()) win.webContents.send("wallet-update", pending); }
 function startUpdates() {
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.on("error", () => {});
+  autoUpdater.on("update-downloaded", (info) => {
+    pending = { version: info && info.version ? String(info.version) : "" };
+    tellPage();
+    try {
+      if (Notification.isSupported()) {
+        const n = new Notification({ title: "Wallet", body: "Há uma versão nova pronta. Abra a Wallet e carregue em Atualizar.", icon: path.join(__dirname, "build", "icon.png") });
+        n.on("click", () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
+        n.show();
+      }
+    } catch {}
+  });
   const check = () => autoUpdater.checkForUpdates().catch(() => {});
   setTimeout(check, 10 * 1000);
   setInterval(check, 4 * 60 * 60 * 1000);
 }
+ipcMain.on("wallet-install-update", () => { if (pending) { app.removeAllListeners("window-all-closed"); autoUpdater.quitAndInstall(false, true); } });
+ipcMain.on("wallet-ready", () => tellPage());
 
 // Lembra se a janela estava maximizada.
 const STATE = () => path.join(app.getPath("userData"), "window.json");
