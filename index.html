@@ -95,6 +95,9 @@ h1{font:700 34px/1.1 -apple-system,"SF Pro Display",system-ui,sans-serif;margin:
 .del{width:100%;border:0;border-radius:14px;min-height:50px;background:var(--card2);color:var(--red);font:600 17px inherit;font-family:inherit;cursor:pointer;margin-top:4px}
 .del.sure{background:var(--red);color:#fff}
 .note{font-size:13px;color:var(--ink2);margin:6px 4px 0}
+.badge{font-size:11px;font-weight:600;color:#fff;background:var(--blue);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.code{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;background:var(--card2);border-radius:10px;padding:10px 12px;margin:0 0 12px;-webkit-user-select:all;user-select:all}
+.steps{font-size:14px;color:var(--ink2);margin:0 4px 14px;padding-left:20px}.steps li{margin-bottom:4px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -173,6 +176,8 @@ h1{font:700 34px/1.1 -apple-system,"SF Pro Display",system-ui,sans-serif;margin:
   <div class="cl">Conta</div>
   <div class="f"><label><span id="acct" style="width:auto;flex:1">Sem conta</span><button class="tb" id="acctbtn" style="margin-left:auto">Entrar</button></label></div>
   <p class="note" id="setnote">Com sessão iniciada, os dados ficam guardados na nuvem e aparecem no iPhone e no PC.</p>
+  <div class="cl" style="margin-top:18px">Apple Pay automático</div>
+  <div id="apay"></div>
 </div>
 
 <div class="sheet" id="login" role="dialog" aria-modal="true" aria-labelledby="logtitle">
@@ -213,8 +218,8 @@ const status=(t,cls)=>{$("sync").textContent=t;$("dot").className="dot "+(cls||"
 const CFG=window.CARTEIRA_CONFIG||{};
 const sb=(CFG.url&&CFG.anonKey&&window.supabase)?window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true}}):null;
 let me=null,syncing=false;
-const toRow=t=>({id:t.id,kind:t.kind,cat:t.cat,amount:t.amount,note:t.desc||"",method:t.method,day:t.date,ts:t.ts});
-const fromRow=r=>({id:r.id,kind:r.kind,cat:r.cat,amount:r.amount,desc:r.note||"",method:r.method,date:r.day,ts:Number(r.ts)});
+const toRow=t=>({id:t.id,kind:t.kind,cat:t.cat,amount:t.amount,note:t.desc||"",method:t.method,day:t.date,ts:t.ts,auto:!!t.auto});
+const fromRow=r=>({id:r.id,kind:r.kind,cat:r.cat,amount:r.amount,desc:r.note||"",method:r.method,date:r.day,ts:Number(r.ts),auto:!!r.auto});
 
 async function sync(){
   if(!sb||!me||syncing)return;syncing=true;status("A sincronizar…");
@@ -283,7 +288,7 @@ function render(){
     let last="",h="";
     mt.forEach(t=>{
       if(t.date!==last){last=t.date;const d=new Date(t.date+"T12:00");h+=`<div class="day">${d.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"})}</div>`}
-      h+=`<div class="row" data-id="${esc(t.id)}" tabindex="0" role="button"><div class="ic" style="background:${color(t.kind,t.cat)}">${esc(String(t.cat||"?").charAt(0))}</div><div class="m"><div>${esc(t.desc||t.cat)}</div><small>${esc(t.cat)} · ${esc(t.method)}</small></div><div class="a ${t.kind==="in"?"in":""}">${t.kind==="in"?"+":"−"}${eur(t.amount)}</div></div>`;
+      h+=`<div class="row" data-id="${esc(t.id)}" tabindex="0" role="button"><div class="ic" style="background:${color(t.kind,t.cat)}">${esc(String(t.cat||"?").charAt(0))}</div><div class="m"><div>${esc(t.desc||t.cat)}${t.auto?'<span class="badge">Novo</span>':''}</div><small>${esc(t.cat)} · ${esc(t.method)}</small></div><div class="a ${t.kind==="in"?"in":""}">${t.kind==="in"?"+":"−"}${eur(t.amount)}</div></div>`;
     });
     L.innerHTML=h;
   }
@@ -326,7 +331,7 @@ $("save").addEventListener("click",async()=>{
   const a=parseAmt($("amount").value);
   if(!(a>0)){$("amount").focus();$("amount").animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:300});return}
   const o={id:editing?editing.id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind,cat,amount:a,
-    desc:$("desc").value.trim().slice(0,80),method:$("method").value,date:$("date").value||iso(new Date()),ts:editing?editing.ts:Date.now()};
+    desc:$("desc").value.trim().slice(0,80),method:$("method").value,date:$("date").value||iso(new Date()),ts:editing?editing.ts:Date.now(),auto:false};
   close();
   const d=new Date(o.date+"T12:00");if(d.getMonth()!==view.getMonth()||d.getFullYear()!==view.getFullYear()){view=new Date(d.getFullYear(),d.getMonth(),1)}
   await putTx(o);
@@ -344,12 +349,34 @@ $("next").addEventListener("click",()=>{view=new Date(view.getFullYear(),view.ge
 function acctUI(){
   $("acct").textContent=!sb?"Nuvem por configurar":me?me.email:"Sem sessão";
   $("acctbtn").textContent=me?"Sair":"Entrar";$("acctbtn").hidden=!sb;
+  apayUI();
+}
+let apToken=null,apLoaded=false;
+function apayUI(){
+  const el=$("apay");
+  if(!sb||!me){el.innerHTML='<p class="note">Ligue a nuvem e inicie sessão para registar sozinhos os pagamentos feitos com Apple Pay.</p>';return}
+  if(!apLoaded){apLoaded=true;sb.from("shortcut_tokens").select("token").maybeSingle().then(({data})=>{if(data&&data.token){apToken=data.token;apayUI()}})}
+  el.innerHTML='<div class="f"><label><span>Código</span><button class="tb" id="apgen" style="margin-left:auto"></button></label></div><div id="apout"></div>';
+  $("apgen").textContent=apToken?"Gerar novo":"Gerar código";
+  $("apgen").addEventListener("click",genToken);
+  if(!apToken)return;
+  $("apout").innerHTML='<ol class="steps"><li>Atalhos → Automação → + → Transação.</li><li>Escolha os seus cartões e "Executar imediatamente".</li><li>Ação "Obter conteúdo do URL", método POST, com os dados abaixo.</li></ol><div class="cl">URL</div><div class="code" id="apurl"></div><div class="cl">Cabeçalho apikey</div><div class="code" id="apkey"></div><div class="cl">Corpo JSON</div><div class="code" id="apbody"></div><p class="note">O código é só seu: não o partilhe. Se o perder, gere um novo e o antigo deixa de funcionar.</p>';
+  $("apurl").textContent=CFG.url.replace(/\/$/,"")+"/rest/v1/rpc/wallet_add_payment";
+  $("apkey").textContent=CFG.anonKey;
+  $("apbody").textContent="p_token = "+apToken+"\np_amount = (variável Montante)\np_merchant = (variável Comerciante)";
+}
+async function genToken(){
+  const a=new Uint8Array(24);crypto.getRandomValues(a);
+  const t=[...a].map(b=>b.toString(16).padStart(2,"0")).join("");
+  const {error}=await sb.from("shortcut_tokens").upsert({user_id:me.id,token:t});
+  if(error){$("apout").textContent="Não foi possível gerar o código. Confirme que correu o supabase.sql mais recente.";return}
+  apToken=t;apayUI();
 }
 $("gear").addEventListener("click",()=>{$("budget").value=settings.budget?String(settings.budget/100).replace(".",","):"";$("copy").textContent="Copiar dados";acctUI();open($("set"))});
 $("scancel").addEventListener("click",close);
 $("ssave").addEventListener("click",async()=>{const b=parseAmt($("budget").value);settings.budget=b>0?b:0;close();await putSettings()});
 $("acctbtn").addEventListener("click",async()=>{
-  if(me){await sb.auth.signOut();me=null;tx=[];settings={budget:0};pend={up:[],del:[],set:false};saveLocal();render();status("Sem sessão");acctUI();return}
+  if(me){await sb.auth.signOut();me=null;apToken=null;apLoaded=false;tx=[];settings={budget:0};pend={up:[],del:[],set:false};saveLocal();render();status("Sem sessão");acctUI();return}
   close();setTimeout(()=>{$("lmsg").textContent="";open($("login"))},200);
 });
 $("lcancel").addEventListener("click",close);
