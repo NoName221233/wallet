@@ -168,7 +168,7 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none
 .ib:active,.row:active,.tile:active,.pill:active{transform:scale(.96)}
 .pill,.tile,.verdict{border-radius:18px}
 /* dock flutuante */
-.fab{left:0;right:0;transform:none;justify-content:center;align-items:center;gap:12px;padding:0 16px;pointer-events:none}
+.fab{left:0;right:0;transform:none;bottom:max(8px,calc(env(safe-area-inset-bottom) - 20px));justify-content:center;align-items:center;gap:12px;padding:0 16px;pointer-events:none}
 .fab>*{pointer-events:auto}
 .tabs{flex:0 1 260px;width:auto;max-width:260px;margin:0;height:62px;flex-shrink:1;border-radius:31px;padding:5px;display:grid;grid-template-columns:1fr 1fr}
 .tabs i{top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:26px;background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.14));box-shadow:none;transition:transform .45s var(--spring)}
