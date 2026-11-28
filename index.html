@@ -204,6 +204,7 @@ body[data-tab=home] .pg-goals,body[data-tab=sum] .pg-goals,body[data-tab=goals] 
 .verdict b{font-size:11px;margin-bottom:1px;letter-spacing:.02em;text-transform:uppercase}
 .verdict small{font-size:12.5px;margin-top:2px}
 .verdict div{min-width:0;flex:1;text-wrap:pretty}
+.verdict .nm{font-family:Poppins,sans-serif;font-weight:500}.verdict small{font-weight:300}
 .tabs{height:52px;border-radius:26px;padding:4px;flex-basis:240px;max-width:240px}
 .tabs i{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:22px}
 .fab .tabs button{border-radius:22px;font-size:10px;gap:2px}
@@ -475,7 +476,7 @@ function notice(s){
     else if(!mt.length){k="info";msg="Ainda sem movimentos.";sub="Defina um limite em Definições ou crie uma meta em Metas."}
     else{k="info";msg="Defina um limite mensal.";sub="Ou crie uma meta em Metas para saber quando lá chega."}
   }
-  return NI[k]+`<div><b>${NT[k]}</b>${msg}${sub?`<small>${sub}</small>`:""}</div>`;
+  return NI[k]+`<div><b>${NT[k]}</b><span class="nm">${msg}</span>${sub?`<small>${sub}</small>`:""}</div>`;
 }
 function render(){
   hello();
