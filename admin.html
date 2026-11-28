@@ -57,6 +57,9 @@ td b{font-weight:500;display:block}td small{color:var(--ink2)}
 .act{display:flex;gap:6px;align-items:center;justify-content:flex-end}.act input{width:160px;padding:8px 10px;font-size:13px}.act button{padding:8px 12px;font-size:13px}
 .note{font-size:14px;color:var(--ink2)}.note code{background:var(--card2);border-radius:6px;padding:1px 6px}
 .center{max-width:380px;margin:calc(env(safe-area-inset-top) + 12vh) auto 0}
+html.desk .top{padding-top:44px;padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 16px);-webkit-app-region:drag;app-region:drag}
+html.desk .top button,html.desk .top a,html.desk .atabs,html.desk input,html.desk button{-webkit-app-region:no-drag;app-region:no-drag}
+html.desk .center{margin-top:calc(36px + 10vh)}
 @media(max-width:720px){.row2{grid-template-columns:1fr}thead{display:none}tr{display:block;border-bottom:.5px solid var(--line);padding:8px 0}td{display:block;border:0;padding:4px 0}.act{justify-content:flex-start}}
 </style>
 </head>
@@ -122,6 +125,7 @@ td b{font-weight:500;display:block}td small{color:var(--ink2)}
 </div>
 <script>
 (()=>{
+if(/Electron/.test(navigator.userAgent))document.documentElement.classList.add("desk");
 try{const t=localStorage.getItem("wallet-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
 const $=id=>document.getElementById(id),CFG=window.CARTEIRA_CONFIG||{};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

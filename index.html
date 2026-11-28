@@ -273,6 +273,15 @@ body[data-tab] .grid{animation:none}
 html.desk body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(titlebar-area-height,36px);-webkit-app-region:drag;app-region:drag;z-index:4;pointer-events:none}
 html.desk .wrap header{padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 8px)}
 html.desk .fab .brand{-webkit-app-region:drag;app-region:drag}
+/* nada clicável fica por baixo da faixa de arrastar nem dos botões da janela */
+html.desk{--tb:36px}
+html.desk button,html.desk a,html.desk input,html.desk select,html.desk textarea,html.desk label,html.desk [role=button]{-webkit-app-region:no-drag;app-region:no-drag}
+html.desk .wrap{padding-top:calc(var(--tb) + 16px)}
+html.desk .page{padding-top:calc(var(--tb) + 12px)}
+html.desk .page .sh,html.desk .page>header{padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 8px)}
+html.desk .toast{top:calc(var(--tb) + 12px)}
+html.desk .sheet{max-height:calc(100% - var(--tb) - 24px)}
+html.desk .fab{padding-top:calc(var(--tb) + 8px)}
 /* aviso de atualização (app do PC) */
 .updbar{position:fixed;right:20px;top:calc(env(titlebar-area-height,0px) + 16px);z-index:20;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:20px;max-width:min(420px,calc(100vw - 40px));
  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--gsh),inset 0 1px 0 var(--glassline),inset 0 0 0 .5px var(--glassedge);animation:rise .5s var(--spring) both}
