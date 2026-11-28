@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>Wallet</title>
+<script>try{const t=localStorage.getItem("wallet-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -314,6 +315,8 @@ body[data-tab] .grid{animation:none}
   <h1 class="ptitle" id="settitle">Definições</h1>
   <div class="cl">Quanto quero gastar por mês, no máximo</div>
   <div class="f"><label><span>Limite</span><input id="budget" inputmode="decimal" placeholder="Ex.: 300"></label></div>
+  <div class="cl">Aparência</div>
+  <div class="seg seg3" id="theme"><i></i><button type="button" data-v="auto">Automático</button><button type="button" data-v="light">Claro</button><button type="button" data-v="dark">Escuro</button></div>
   <div class="cl">Cópia de segurança</div>
   <div class="f"><label><span>Exportar</span><button class="tb" id="copy" style="margin-left:auto">Copiar dados</button></label></div>
   <div class="cl">Conta</div>
@@ -684,6 +687,15 @@ function setTab(t){if(!TABS.includes(t))t="home";document.body.dataset.tab=t;$("
   try{localStorage.setItem("wallet-tab",t)}catch(e){}}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){setTab(b.dataset.t);scrollTo({top:0,behavior:"smooth"})}});
 {let t="home";try{t=localStorage.getItem("wallet-tab")||"home"}catch(e){}setTab(t)}
+
+/* ---------- aparência ---------- */
+function setTheme(v){const R=document.documentElement;if(v==="light"||v==="dark")R.dataset.theme=v;else{v="auto";delete R.dataset.theme}
+  $("theme").classList.toggle("f1",v==="light");$("theme").classList.toggle("f2",v==="dark");
+  const dark=v==="dark"||(v==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
+  document.querySelectorAll('meta[name=theme-color]').forEach(m=>{m.content=dark?"#000000":"#f2f2f7";if(v!=="auto")m.removeAttribute("media")});
+  try{localStorage.setItem("wallet-theme",v)}catch(e){}}
+$("theme").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setTheme(b.dataset.v)});
+{let v="auto";try{v=localStorage.getItem("wallet-theme")||"auto"}catch(e){}setTheme(v)}
 
 /* ---------- definições ---------- */
 function acctUI(){
