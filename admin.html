@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://uzfsttyvnrpjpzccssod.supabase.co wss://uzfsttyvnrpjpzccssod.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<link rel="icon" href="icon-192.png">
+<title>Wallet · Administração</title>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#f2f2f7,#2c2c2e);
+--ink:light-dark(#000,#fff);--ink2:light-dark(#6e6e73,#98989f);--line:light-dark(#e5e5ea,#38383a);
+--blue:light-dark(#007aff,#0a84ff);--green:light-dark(#248a3d,#30d158);--red:light-dark(#d70015,#ff453a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.45 Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 24px) 16px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+h1{font-size:32px;font-weight:500;margin:0}h2{font-size:20px;font-weight:500;margin:0 0 4px}
+.sub{color:var(--ink2);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border-radius:24px;padding:22px;margin-bottom:16px;box-shadow:0 10px 30px light-dark(rgba(0,0,0,.06),rgba(0,0,0,.3))}
+label{display:block;margin-bottom:14px}label span{display:block;font-size:13px;color:var(--ink2);margin-bottom:6px}
+input,textarea{width:100%;border:0;border-radius:12px;background:var(--card2);color:var(--ink);padding:12px 14px;font:inherit;outline:none}
+input:focus,textarea:focus{box-shadow:0 0 0 2px var(--blue)}textarea{resize:vertical;min-height:70px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:0;border-radius:12px;padding:11px 18px;font:500 15px Poppins,system-ui,sans-serif;cursor:pointer;background:var(--blue);color:#fff;transition:transform .2s}
+button:active{transform:scale(.96)}button.ghost{background:var(--card2);color:var(--blue)}button.red{background:light-dark(rgba(215,0,21,.1),rgba(255,69,58,.2));color:var(--red)}
+.msg{font-size:14px;margin-left:12px;color:var(--ink2)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--ink2);font-size:12px;padding:8px 8px;border-bottom:.5px solid var(--line)}
+td{padding:12px 8px;border-bottom:.5px solid var(--line);vertical-align:middle}
+td b{font-weight:500;display:block}td small{color:var(--ink2)}
+.pill{display:inline-block;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:500}
+.ok{background:light-dark(rgba(36,138,61,.12),rgba(48,209,88,.2));color:var(--green)}.no{background:light-dark(rgba(215,0,21,.1),rgba(255,69,58,.2));color:var(--red)}
+.act{display:flex;gap:6px;align-items:center;justify-content:flex-end}.act input{width:160px;padding:8px 10px;font-size:13px}.act button{padding:8px 12px;font-size:13px}
+.note{font-size:14px;color:var(--ink2)}.note code{background:var(--card2);border-radius:6px;padding:1px 6px}
+.center{max-width:380px;margin:12vh auto 0}
+@media(max-width:720px){.row2{grid-template-columns:1fr}thead{display:none}tr{display:block;border-bottom:.5px solid var(--line);padding:8px 0}td{display:block;border:0;padding:4px 0}.act{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="gate" class="card center">
+    <h2>Administração</h2>
+    <p class="sub" id="gatemsg">Entre com a conta de administrador.</p>
+    <form id="lform">
+      <label><span>E-mail</span><input id="em" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
+      <label><span>Palavra-passe</span><input id="pw" type="password" autocomplete="current-password"></label>
+      <button type="submit" id="go">Entrar</button><span class="msg" id="lmsg"></span>
+    </form>
+  </div>
+
+  <div id="panel" hidden>
+    <header><div><h1>Administração</h1><p class="sub" id="who" style="margin:4px 0 0"></p></div><div><a href="./"><button class="ghost" type="button">Abrir a app</button></a> <button class="ghost" id="out" type="button">Sair</button></div></header>
+
+    <section class="card">
+      <h2>Aplicação</h2>
+      <p class="sub">Muda para todos os utilizadores na próxima vez que abrirem a app.</p>
+      <div class="row2">
+        <label><span>Nome da app</span><input id="name" maxlength="30"></label>
+        <label><span>Aviso para todos (aparece no cartão azul do Início)</span><input id="banner" maxlength="200" placeholder="Vazio = sem aviso"></label>
+      </div>
+      <div class="row2">
+        <label><span>Máximo de metas por pessoa</span><input id="maxg" type="number" min="1" max="50"></label>
+        <label><span>Máximo de movimentos por dia</span><input id="maxt" type="number" min="1" max="1000"></label>
+      </div>
+      <button id="save" type="button">Guardar</button><span class="msg" id="smsg"></span>
+    </section>
+
+    <section class="card">
+      <h2>Utilizadores</h2>
+      <p class="sub">Uma pessoa bloqueada continua a ver os seus dados, mas não pode adicionar, mudar nem apagar nada.</p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Pessoa</th><th>Desde</th><th>Movimentos</th><th>Metas</th><th>Estado</th><th></th></tr></thead><tbody id="users"></tbody></table></div>
+    </section>
+
+    <section class="card">
+      <h2>Ícone e nome no ecrã principal</h2>
+      <p class="note">O ícone e o nome por baixo dele ficam no telemóvel e no PC quando a app é instalada, por isso não mudam a partir daqui.
+      Para mudar o ícone, substitua <code>icon-180.png</code>, <code>icon-192.png</code> e <code>icon-512.png</code> no GitHub (mesmos nomes e tamanhos).
+      Para mudar o nome, altere <code>manifest.webmanifest</code>. Depois, remova a app do ecrã e adicione-a outra vez.</p>
+    </section>
+  </div>
+</div>
+<script>
+(()=>{
+try{const t=localStorage.getItem("wallet-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
+const $=id=>document.getElementById(id),CFG=window.CARTEIRA_CONFIG||{};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const day=d=>d?new Date(d).toLocaleDateString("pt-PT",{day:"numeric",month:"short",year:"numeric"}):"—";
+if(!window.supabase||!CFG.url){$("gatemsg").textContent="Sem ligação à base de dados.";return}
+const sb=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true}});
+let me=null;
+
+async function enter(){
+  const {data}=await sb.auth.getSession();me=data.session?data.session.user:null;
+  if(!me){$("gate").hidden=false;$("panel").hidden=true;return}
+  const {data:ok}=await sb.rpc("is_admin");
+  if(ok!==true){$("gate").hidden=false;$("panel").hidden=true;$("gatemsg").textContent="Esta conta não é de administrador.";await sb.auth.signOut();return}
+  $("gate").hidden=true;$("panel").hidden=false;$("who").textContent=me.email;
+  loadCfg();loadUsers();
+}
+async function loadCfg(){
+  const {data}=await sb.from("app_config").select("*").maybeSingle();if(!data)return;
+  $("name").value=data.app_name;$("banner").value=data.banner;$("maxg").value=data.max_goals;$("maxt").value=data.max_tx_per_day;
+}
+async function loadUsers(){
+  const {data,error}=await sb.rpc("admin_list_users");
+  if(error){$("users").innerHTML='<tr><td colspan="6">Não foi possível carregar.</td></tr>';return}
+  $("users").innerHTML=data.map(u=>`<tr data-id="${esc(u.user_id)}">
+    <td><b>${esc(u.name||"Sem nome")}</b><small>${esc(u.email)}</small></td>
+    <td>${day(u.created_at)}<br><small>última vez: ${day(u.last_sign_in)}</small></td>
+    <td>${u.tx_count}</td><td>${u.goals_count}</td>
+    <td>${u.blocked?`<span class="pill no">Bloqueado</span>${u.reason?`<br><small>${esc(u.reason)}</small>`:""}`:'<span class="pill ok">Ativo</span>'}</td>
+    <td>${u.user_id===me.id?'<small>É você</small>':u.blocked?'<div class="act"><button class="ghost" data-unblock>Desbloquear</button></div>':'<div class="act"><input placeholder="Motivo (opcional)" maxlength="200"><button class="red" data-block>Bloquear</button></div>'}</td></tr>`).join("");
+}
+$("users").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;const tr=b.closest("tr"),id=tr.dataset.id;b.disabled=true;
+  const r=b.hasAttribute("data-block")?await sb.rpc("admin_block",{p_user:id,p_reason:(tr.querySelector("input")||{}).value||""}):await sb.rpc("admin_unblock",{p_user:id});
+  if(r.error){b.disabled=false;alert("Não foi possível: "+r.error.message);return}
+  loadUsers();
+});
+$("save").addEventListener("click",async()=>{
+  const name=$("name").value.trim(),mg=parseInt($("maxg").value,10),mt=parseInt($("maxt").value,10);
+  if(!name){$("smsg").textContent="Escreva um nome.";return}
+  if(!(mg>=1&&mg<=50)){$("smsg").textContent="Metas: entre 1 e 50.";return}
+  if(!(mt>=1&&mt<=1000)){$("smsg").textContent="Movimentos: entre 1 e 1000.";return}
+  $("smsg").textContent="A guardar…";
+  const {error}=await sb.from("app_config").update({app_name:name,banner:$("banner").value.trim(),max_goals:mg,max_tx_per_day:mt,updated_at:new Date().toISOString()}).eq("id",1);
+  $("smsg").textContent=error?"Não foi possível guardar.":"Guardado.";
+});
+$("lform").addEventListener("submit",async e=>{
+  e.preventDefault();$("lmsg").textContent="";$("go").disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim().toLowerCase(),password:$("pw").value});
+  $("go").disabled=false;$("pw").value="";
+  if(error){$("lmsg").textContent="E-mail ou palavra-passe errados.";return}
+  enter();
+});
+$("out").addEventListener("click",async()=>{await sb.auth.signOut();location.reload()});
+enter();
+})();
+</script>
+</body>
+</html>
