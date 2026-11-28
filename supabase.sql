@@ -129,3 +129,23 @@ grant execute on function public.wallet_add_payment(text, text, text, text, text
 
 -- ============ Metas de poupança (guardadas com as definições) ============
 alter table public.settings add column if not exists goals jsonb not null default '[]'::jsonb;
+
+-- ============ Segurança extra (28 nov 2026) ============
+-- Limites de tamanho: ninguém consegue encher a base de dados com texto gigante.
+alter table public.transactions drop constraint if exists tx_sizes;
+alter table public.transactions add constraint tx_sizes check (
+  length(id) <= 40 and length(cat) <= 40 and length(coalesce(note,'')) <= 120 and length(coalesce(method,'')) <= 30
+  and amount <= 100000000) not valid;
+alter table public.settings drop constraint if exists settings_sizes;
+alter table public.settings add constraint settings_sizes check (
+  budget between 0 and 100000000 and jsonb_typeof(goals) = 'array' and jsonb_array_length(goals) <= 50
+  and length(goals::text) <= 20000) not valid;
+
+-- Nada é público: a função do atalho só pode ser chamada pela API, nunca lê dados.
+revoke all on all tables in schema public from anon;
+revoke execute on all functions in schema public from public, anon;
+grant execute on function public.wallet_add_payment(text, text, text, text, text) to anon, authenticated;
+
+-- Teste: as três tabelas devem mostrar rls_ligado = true.
+select relname as tabela, relrowsecurity as rls_ligado
+from pg_class where relname in ('transactions','settings','shortcut_tokens');
