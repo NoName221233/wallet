@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://uzfsttyvnrpjpzccssod.supabase.co wss://uzfsttyvnrpjpzccssod.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -335,7 +338,7 @@ body[data-tab] .grid{animation:none}
     <div class="f">
       <label id="lnamerow"><span>Nome</span><input id="lname" autocomplete="given-name" maxlength="30" placeholder="O seu nome"></label>
       <label><span>E-mail</span><input id="lemail" type="email" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="nome@exemplo.com"></label>
-      <label><span>Palavra-passe</span><input id="lpass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>
+      <label><span>Palavra-passe</span><input id="lpass" type="password" autocomplete="new-password" placeholder="Mínimo 10, letras e números"></label>
     </div>
     <div class="err" id="lmsg" role="alert" hidden></div>
     <button class="del primary" id="lgo" type="submit">Criar conta</button>
@@ -536,7 +539,7 @@ function extras(mt,tout,y,m,isNow,daysIn){
   const W=[],now=new Date();
   for(let i=6;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),k=iso(d);W.push({k,d,v:tx.filter(t=>t.kind!=="in"&&t.date===k).reduce((s,t)=>s+t.amount,0)})}
   const mx=Math.max(1,...W.map(w=>w.v));
-  $("week").innerHTML=W.map((w,i)=>`<div class="wd${i===6?" today":""}"><em>${w.v?short(w.v).replace(" €","€"):""}</em><i data-h="${Math.max(4,Math.round(w.v/mx*100))}"></i><span>${i===6?"Hoje":w.d.toLocaleDateString("pt-PT",{weekday:"short"}).replace(".","").slice(0,3)}</span></div>`).join("");
+  $("week").innerHTML=W.map((w,i)=>`<div class="wd${i===6?" today":""}"><em>${w.v?short(w.v).replace(/\s€/,"€"):""}</em><i data-h="${Math.max(4,Math.round(w.v/mx*100))}"></i><span>${i===6?"Hoje":w.d.toLocaleDateString("pt-PT",{weekday:"short"}).replace(".","").slice(0,3)}</span></div>`).join("");
   requestAnimationFrame(()=>$("week").querySelectorAll("i").forEach(b=>b.style.height=`calc((100% - 44px) * ${b.dataset.h/100})`));
   /* metas */
   const G=settings.goals||[],gnet=mt.reduce((s,t)=>s+(t.kind==="in"?t.amount:0),0)-tout;
@@ -752,7 +755,8 @@ $("lform").addEventListener("submit",async e=>{
   const name=$("lname").value.trim(),email=$("lemail").value.replace(/\s+/g,"").toLowerCase(),password=$("lpass").value;
   if(lmode==="new"&&!name){lerr("Escreva o seu nome.");$("lname").focus();return}
   if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)){lerr("Esse e-mail não parece válido. Confirme se está bem escrito.");$("lemail").focus();return}
-  if(password.length<6){lerr("A palavra-passe precisa de pelo menos 6 caracteres.");$("lpass").focus();return}
+  if(password.length<(lmode==="new"?10:6)){lerr(lmode==="new"?"Use pelo menos 10 caracteres, com letras e números.":"A palavra-passe precisa de pelo menos 6 caracteres.");$("lpass").focus();return}
+  if(lmode==="new"&&!(/[a-z]/i.test(password)&&/\d/.test(password))){lerr("Use letras e números na palavra-passe.");$("lpass").focus();return}
   lerr("");const b=$("lgo"),label=b.textContent;b.disabled=true;b.textContent="Um momento…";
   let r;try{r=lmode==="new"?await sb.auth.signUp({email,password,options:{data:{name},emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email,password})}catch(err){r={error:err}}
   b.disabled=false;b.textContent=label;
