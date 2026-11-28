@@ -885,19 +885,18 @@ function limitCheck(before){const B=settings.budget||0;if(!B)return;const k=iso(
 const monthSpent=()=>{const k=iso(new Date()).slice(0,7);return tx.filter(t=>t.kind!=="in"&&String(t.date).slice(0,7)===k).reduce((s,t)=>s+t.amount,0)};
 
 /* ---------- Ano: retrospetiva ---------- */
-const DIAS=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
 function renderYear(){
   const Y=view.getFullYear(),yt=tx.filter(t=>String(t.date||"").slice(0,4)===String(Y)),out=yt.filter(t=>t.kind!=="in"),inn=yt.filter(t=>t.kind==="in");
   const el=$("year");
   if(!yt.length){el.innerHTML=`<div class="yrecap"><div class="yhero"><small>Retrospetiva</small><b>${Y}</b><p>Ainda sem movimentos neste ano. Volte quando tiver alguns.</p></div></div>`;return}
   const sum=a=>a.reduce((s,t)=>s+t.amount,0),tOut=sum(out),tIn=sum(inn),kept=tIn-tOut;
   const group=(arr,key)=>{const m={};arr.forEach(t=>{const k=key(t);if(k)m[k]=(m[k]||0)+t.amount});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
-  const cats=group(out,t=>t.cat),places=group(out,t=>String(t.desc||"").split(" · ").pop().trim());
+  const shopOf=t=>String(t.desc||"").split(" · ").pop().trim(),cats=group(out,t=>t.cat),places=group(out,shopOf);
+  const placeCount={};out.forEach(t=>{const k=shopOf(t);if(k)placeCount[k]=(placeCount[k]||0)+1});
   const freq={};out.forEach(t=>{freq[t.amount]=(freq[t.amount]||0)+1});const fq=Object.entries(freq).sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0];
   const big=out.slice().sort((a,b)=>b.amount-a.amount)[0];
   const months=Array.from({length:12},(_,i)=>sum(out.filter(t=>+String(t.date).slice(5,7)===i+1)));
   const used=months.map((v,i)=>[i,v]).filter(x=>x[1]>0);const mMax=used.slice().sort((a,b)=>b[1]-a[1])[0],mMin=used.slice().sort((a,b)=>a[1]-b[1])[0];
-  const wd=Array(7).fill(0);out.forEach(t=>{wd[new Date(t.date+"T12:00").getDay()]++});const wTop=wd.indexOf(Math.max(...wd));
   const now=new Date(),end=Y===now.getFullYear()?now:new Date(Y,11,31),start=new Date(Y,0,1),days=Math.max(1,Math.round((end-start)/864e5)+1);
   const spentDays=new Set(out.map(t=>t.date));let best=0,run=0;for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)){if(spentDays.has(iso(d)))run=0;else{run++;best=Math.max(best,run)}}
   const goalsDone=(settings.goals||[]).filter(g=>g.saved>=g.target).length,ap=out.filter(t=>t.method==="Apple Pay").length;
@@ -906,16 +905,15 @@ function renderYear(){
   el.innerHTML=`<div class="yrecap">
   <div class="yhero"><small>A sua retrospetiva</small><b>${Y}</b><p>${out.length} compras e ${inn.length} entradas de dinheiro${Y===now.getFullYear()?" até hoje":""}.</p>
     <div class="yrow"><span>Gastou ${short(tOut)}</span><span>Entrou ${short(tIn)}</span><span>${kept>=0?"Sobrou "+short(kept):"Faltou "+short(-kept)}</span></div></div>
-  ${cats[0]?`<div class="yt w"><small>Onde gastou mais</small><b>${esc(cats[0][0])}</b><p>${pct}% de tudo o que gastou</p>${bars(cats)}</div>`:""}
-  ${places[0]?`<div class="yt w"><small>Sítio onde gastou mais</small><b>${esc(places[0][0])}</b><p>${short(places[0][1])} no total</p>${bars(places)}</div>`:""}
+  ${places[0]?`<div class="yt w"><small>Loja onde gastou mais</small><b>${esc(places[0][0])}</b><p>${short(places[0][1])} em ${placeCount[places[0][0]]} ${placeCount[places[0][0]]==1?"compra":"compras"}</p>${bars(places)}</div>`:""}
+  ${cats[0]?`<div class="yt w"><small>Categoria onde gastou mais</small><b>${esc(cats[0][0])}</b><p>${pct}% de tudo o que gastou</p>${bars(cats)}</div>`:""}
   ${fq?`<div class="yt"><small>Valor que mais gasta</small><b>${short(+fq[0])}</b><p>${fq[1]} ${fq[1]==1?"vez":"vezes"}</p></div>`:""}
   ${big?`<div class="yt"><small>Maior compra</small><b>${short(big.amount)}</b><p>${esc(big.desc||big.cat)} · ${new Date(big.date+"T12:00").toLocaleDateString("pt-PT",{day:"numeric",month:"short"})}</p></div>`:""}
   ${mMax?`<div class="yt"><small>Mês com mais gastos</small><b>${MESES[mMax[0]]}</b><p>${short(mMax[1])}</p></div>`:""}
   ${mMin&&used.length>1?`<div class="yt"><small>Mês mais poupado</small><b>${MESES[mMin[0]]}</b><p>${short(mMin[1])}</p></div>`:""}
-  ${out.length?`<div class="yt"><small>Dia em que mais compra</small><b>${DIAS[wTop][0].toUpperCase()+DIAS[wTop].slice(1)}</b><p>${wd[wTop]} compras</p></div>`:""}
   <div class="yt"><small>Média por dia</small><b>${short(Math.round(tOut/days))}</b><p>em ${days} dias</p></div>
   <div class="yt"><small>Mais dias seguidos sem gastar</small><b>${best} ${best===1?"dia":"dias"}</b><p>${best>=7?"Boa disciplina!":"Tente bater este recorde."}</p></div>
-  <div class="yt"><small>Metas concluídas</small><b>${goalsDone}</b><p>${ap?ap+" pagamentos com Apple Pay":"de "+(settings.goals||[]).length+" metas"}</p></div>
+  <div class="yt w"><small>Metas concluídas</small><b>${goalsDone}</b><p>${ap?ap+" pagamentos com Apple Pay":"de "+(settings.goals||[]).length+" metas"}</p></div>
   </div>`;
   requestAnimationFrame(()=>el.querySelectorAll(".bar em").forEach(e=>e.style.width=e.dataset.w+"%"));
 }
