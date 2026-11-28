@@ -924,7 +924,7 @@ const monthSpent=()=>{const k=iso(new Date()).slice(0,7);return tx.filter(t=>t.k
 const yrTest=()=>{try{return APP.admin&&localStorage.getItem("wallet-yeartest")==="1"}catch(e){return false}};
 const yrDemo=()=>{try{return yrTest()&&localStorage.getItem("wallet-yeardemo")==="1"}catch(e){return false}};
 function yearSeason(){const m=new Date().getMonth();return m===11||m===0}
-function yearTabUI(){const on=yearSeason()||yrTest(),b=document.querySelector('#tabs button[data-t=year]');
+function yearTabUI(){const on=(yearSeason()&&!!me)||yrTest(),b=document.querySelector('#tabs button[data-t=year]');
   b.hidden=!on;$("tabs").style.setProperty("--n",on?4:3);
   $("yrtest").checked=yrTest();$("yrdemo").checked=yrDemo();$("yrdemo-row").hidden=!yrTest();
   if(!on&&document.body.dataset.tab==="year")setTab("home");}
@@ -1118,7 +1118,17 @@ else{
     if(me&&me.id!==was)sync();
     if(!me)status("Sem sessão");
   });
-  sb.auth.getSession().then(({data})=>{me=data.session?data.session.user:null;acctUI();if(me)sync();else{status("Sem sessão");setTimeout(()=>{setMode("new");open($("login"))},600)}});
+  // Manter a sessão: se há uma sessão guardada mas ainda não deu para a confirmar (sem rede ao abrir,
+  // a app acabou de atualizar, o PC acabou de ligar), tenta outra vez em vez de pedir para entrar.
+  const savedSession=()=>{try{return Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k))}catch(e){return false}};
+  let tries=0;
+  const boot=()=>sb.auth.getSession().then(({data})=>{
+    if(data&&data.session){me=data.session.user;acctUI();loadApp();sync();return}
+    if(savedSession()&&tries<8){tries++;status("A ligar…");setTimeout(boot,Math.min(15000,1500*tries));return}
+    me=null;acctUI();status("Sem sessão");setTimeout(()=>{if(!me){setMode("new");open($("login"))}},600);
+  }).catch(()=>{if(tries<8){tries++;setTimeout(boot,Math.min(15000,1500*tries))}});
+  boot();
+  addEventListener("online",()=>{if(!me&&savedSession()){tries=0;boot()}});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
   addEventListener("online",sync);
 }
